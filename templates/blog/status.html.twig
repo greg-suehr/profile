@@ -34,7 +34,7 @@
                                         {{ post.title }}
                                     </a>
                                     <div class="seer-meta">
-                                        Updated {{ post.updatedAt|date('M j, Y') }}
+                                        Updated {{ post.updatedAt|date('M j, Y') }} &middot; <a href="{{ path('profile_blog_draft_edit', {id: post.id}) }}">Draft</a>
                                     </div>
                                 </div>
                             {% else %}

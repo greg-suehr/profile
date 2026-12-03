@@ -1,6 +1,8 @@
+{% if not site_fonts|default(false) %}
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+{% endif %}
 
 <style>
   .seer-page {
@@ -9,8 +11,13 @@
     --st-accent: #c4a77d;
     --st-muted: #6b6b6b;
     --st-border: rgba(10, 10, 10, 0.08);
+{% if site_fonts|default(false) %}
+    --st-display: 'Open Sans', system-ui, sans-serif;
+    --st-body: 'Open Sans', system-ui, sans-serif;
+{% else %}
     --st-display: 'Instrument Serif', Georgia, serif;
     --st-body: 'DM Sans', system-ui, sans-serif;
+{% endif %}
 
     background: var(--st-light);
     color: var(--st-dark);
@@ -95,6 +102,15 @@
     font-size: 0.75rem;
     color: var(--st-muted);
     margin-top: 0.35rem;
+  }
+
+  .seer-page .seer-meta a {
+    color: inherit;
+    text-decoration: underline;
+  }
+
+  .seer-page .seer-meta a:hover {
+    color: var(--st-accent);
   }
 
   .seer-page .seer-empty {

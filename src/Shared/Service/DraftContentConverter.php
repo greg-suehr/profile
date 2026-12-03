@@ -29,6 +29,15 @@ class DraftContentConverter
         return implode("\n", $html);
     }
 
+    /**
+     * True when $html is exactly what toHtml() produces for $draft, i.e. the HTML
+     * has not been touched by hand since it was generated from that draft.
+     */
+    public function isGeneratedFrom(string $html, string $draft): bool
+    {
+        return $this->normalizeHtml($html) === $this->normalizeHtml($this->toHtml($draft));
+    }
+
     public function toPlainText(string $draft): string
     {
         $stripped = $this->stripMarkdownSyntax($draft);
@@ -58,6 +67,11 @@ class DraftContentConverter
         $plain = trim(preg_replace('/\s+/', ' ', $this->stripMarkdownSyntax($draft)) ?? '');
 
         return $this->escapeAndTruncate($plain, self::SUMMARY_MAX_LENGTH);
+    }
+
+    private function normalizeHtml(string $html): string
+    {
+        return trim(str_replace(["\r\n", "\r"], "\n", $html));
     }
 
     private function stripMarkdownSyntax(string $text): string

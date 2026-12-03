@@ -40,7 +40,7 @@ class BlogPostCrudController extends AbstractCrudController
             TextEditorField::new('summary'),
             TextEditorField::new('content'),
             // ->setFormType(CKEditorType::class),
-            TextEditorField::new('text_content'),            
+            TextareaField::new('text_content', 'Draft'),
             DateTimeField::new('created_at'),
             DateTimeField::new('updated_at'),
             AssociationField::new('author')
