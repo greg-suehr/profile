@@ -205,6 +205,7 @@ section p {
 }
 
 .item-title {
+  font-size: 1.125rem;
   font-weight: 500;
   color: var(--color-text-light);
   margin-bottom: 0.5rem;
@@ -787,4 +788,52 @@ footer {
 .intro .social {
   margin-top: 0;
   font-size: 0.875rem;
+}
+
+/* Poems page (greg/poems.html.twig): featured haiku + essay */
+.haiku {
+  margin: 1rem 0 4.5rem;
+}
+
+.haiku-mark {
+  display: block;
+  width: 2.5rem;
+  height: 2px;
+  margin-bottom: 1.75rem;
+  background: var(--color-accent);
+}
+
+.haiku-text {
+  font-size: clamp(1.5rem, 3.2vw, 2.25rem);
+  line-height: 1.5;
+  color: var(--color-text-light);
+}
+
+.essay {
+  max-width: 34em;
+}
+
+.essay p {
+  font-size: 1.125rem;
+  line-height: 1.75;
+  margin-bottom: 1.5rem;
+}
+
+.essay-verse {
+  margin: 0 0 1.5rem;
+  padding-left: 1.25rem;
+  border-left: 2px solid rgba(232, 180, 75, 0.35);
+}
+
+.essay-verse blockquote {
+  white-space: pre-line;
+  font-size: 1.125rem;
+  line-height: 1.6;
+  color: var(--color-text-light);
+}
+
+.essay-verse figcaption {
+  margin-top: 0.75rem;
+  font-size: 0.875rem;
+  color: var(--color-text);
 }

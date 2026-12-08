@@ -1,0 +1,8 @@
+{#
+  One featured haiku. Pass `poem` (a Poem entity); its body is shown with line breaks kept.
+  Usage: {% include 'professional/_haiku.html.twig' with {poem: some_poem} %}
+#}
+<figure class="haiku">
+  <span class="haiku-mark" aria-hidden="true"></span>
+  <blockquote class="haiku-text">{{ poem.body|trim|nl2br }}</blockquote>
+</figure>
