@@ -1,12 +1,12 @@
 {# templates/greg/albums.html.twig #}
 {% extends 'profile_base.html.twig' %}
 
-{% block title %}Greg Suehr | Albums{% endblock %}
+{% block title %}Greg Suehr | Music{% endblock %}
 
 {% block content %}
 <section class="hero-section">
   <div class="container">
-    <h1 class="mb-3"><strong>Albums</strong></h1>
+    <h1 class="mb-3"><strong>Music</strong></h1>
     <p class="text-secondary-dark mb-0">
       Recordings, collected.
     </p>
@@ -16,7 +16,19 @@
 <section class="section">
   <div class="container">
     {% if albums is empty %}
-      <p class="text-secondary-dark">No albums published yet — check back soon.</p>
+      <p class="text-secondary-dark">
+        My latest band project (Inseam) is on hiatus. 
+      </p>
+      <p class="text-secondary-dark">
+        I still songwrite for (and sometimes perform as) The Hospital Bunks.
+      </p>
+      <p class="text-secondary-dark">
+        Lately, my focus is on creating instrumental scores and soundtracks for various media projects.
+        You might find some samples on <a href="https://soundcloud.com/gregory-suehr/popular-tracks">SoundCloud</a>, where I sometimes share WIP.
+      </p>
+      <p class="text-secondary-dark">
+        If you have a game, film, or other project and need an affordable, creative collaborator to help bring your stories life with music, you should <a href="/contact">hit me up</a>.
+      </p>
     {% else %}
     <div class="row g-4">
       {% for album in albums %}
