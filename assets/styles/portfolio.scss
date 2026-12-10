@@ -941,3 +941,95 @@ footer {
     width: 16rem;
   }
 }
+
+/* Contact page (greg/contact.html.twig) */
+.contact {
+  max-width: 34em;
+}
+
+.contact [hidden] {
+  display: none;
+}
+
+.contact-form {
+  display: grid;
+  gap: 1.5rem;
+}
+
+/* Turnstile only fills its box when it needs to show a challenge; until then it shouldn't take a grid row. */
+.contact-form .waitlist-turnstile:empty {
+  display: none;
+}
+
+.contact-field label {
+  display: block;
+  margin-bottom: 0.5rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--color-text-light);
+}
+
+.contact-field input,
+.contact-field textarea {
+  display: block;
+  width: 100%;
+  padding: 0.75rem 0.875rem;
+  font: inherit;
+  font-size: 1rem;
+  line-height: 1.5;
+  color: var(--color-text-light);
+  background: rgba(246, 241, 235, 0.04);
+  border: 1px solid var(--color-border);
+  border-radius: 4px;
+  transition: border-color 0.2s;
+}
+
+.contact-field textarea {
+  min-height: 10rem;
+  resize: vertical;
+}
+
+.contact-field input:hover,
+.contact-field textarea:hover {
+  border-color: rgba(246, 241, 235, 0.25);
+}
+
+.contact-field input:focus-visible,
+.contact-field textarea:focus-visible,
+.contact-submit:focus-visible,
+.contact-thanks:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+.contact-submit {
+  justify-self: start;
+  padding: 0.625rem 1.5rem;
+  font: inherit;
+  font-weight: 600;
+  color: var(--color-bg);
+  background: var(--color-accent);
+  border: 0;
+  border-radius: 9999px;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.contact-submit:hover {
+  background: var(--color-text-light);
+}
+
+.contact-submit:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+.contact-error {
+  font-size: 0.9375rem;
+  color: #F2A68E;
+}
+
+.contact-thanks {
+  font-size: 1.5rem;
+  color: var(--color-text-light);
+}

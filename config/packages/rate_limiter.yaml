@@ -10,3 +10,14 @@ framework:
             limit: 20
             interval: '1 day'
             lock_factory: null
+        # gregsuehr.com /contact (ContactSubmissionHandler)
+        contact_burst:
+            policy: sliding_window
+            limit: 3
+            interval: '15 minutes'
+            lock_factory: null
+        contact_daily:
+            policy: fixed_window
+            limit: 10
+            interval: '1 day'
+            lock_factory: null

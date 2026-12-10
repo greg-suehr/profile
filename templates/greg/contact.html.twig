@@ -1,24 +1,100 @@
-{% extends 'profile_base.html.twig' %}
+{# templates/greg/contact.html.twig — the /contact form (ContactSubmissionHandler). #}
+{% extends 'professional/base.html.twig' %}
 
-{% block title %}Greg Suehr{% endblock %}
+{% block page_title %}Greg Suehr | Say hello{% endblock %}
+{% block seo_description %}Send Greg Suehr a message.{% endblock %}
 
-{% block content %}
-<section class="hero-section">
-    <div class="container">
-        <div class="row align-items-center">
-            <div class="col-md-6 text-content">
-                <h1>Say hi!</h1>
-                <div class="mx-auto">
-                  <p>If you are interested in hiring me or work, you can tell me more about your project here and view a list of services offer on these pages: technical and organizational consulting, creative collaborations.</p>
-                </div>
-            </div>
-            <div class="col-md-6 text-center">
-              <img src="{{ asset('images/pittsburgh-warm_jordan-faux-unsplash.jpg') }}" class="img-fluid hero-image">
-            </div>
-        </div>
+{% block main_content %}
+  {% set guard = waitlist_guard() %}
+  {% set sent = sent|default(false) %}
+  {% set error = error|default(null) %}
+  <div class="container">
+    <a href="/" class="back-link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
+        <path fill-rule="evenodd" d="M3 10a.75.75 0 01.75-.75h10.638L10.23 5.29a.75.75 0 111.04-1.08l5.5 5.25a.75.75 0 010 1.08l-5.5 5.25a.75.75 0 11-1.04-1.08l4.158-3.96H3.75A.75.75 0 013 10z" clip-rule="evenodd"/>
+      </svg>
+      Greg Suehr
+    </a>
+    <h1>Say hello</h1>
+
+    <div class="essay">
+      <p>
+        Use this form to get in touch. Please let me know where you're reaching out from,
+        and how I can help!
+      </p>
+      <p>
+        If you aren't spammy, scammy, or mean, I'll be sure to reply as soon as I can. :)
+      </p>
     </div>
-</section>
 
-<section class="contact-section">
-</section>
+    <div class="contact">
+      <p id="contact-thanks" class="contact-thanks" tabindex="-1" {{ sent ? '' : 'hidden' }}>Thanks.</p>
+
+      <form id="contact-form" class="contact-form" action="{{ path('profile_contact_submit') }}" method="post" {{ sent ? 'hidden' }}>
+        <div class="contact-field">
+          <label for="contact-name">Name</label>
+          <input id="contact-name" name="name" type="text" required maxlength="120" autocomplete="name">
+        </div>
+        <div class="contact-field">
+          <label for="contact-email">Email</label>
+          <input id="contact-email" name="{{ guard.email_field }}" type="email" required maxlength="255" autocomplete="email">
+        </div>
+        <div class="contact-field">
+          <label for="contact-message">Message</label>
+          <textarea id="contact-message" name="message" rows="8" required maxlength="5000"></textarea>
+        </div>
+
+        {# The secret source: which call to action brought them here (?from=…). #}
+        <input type="hidden" name="source" value="{{ source|default('') }}">
+        <input type="hidden" name="_token" value="{{ csrf_token('contact') }}">
+        {% include 'waitlist/_guard_fields.html.twig' with { guard: guard, turnstile_action: 'contact' } %}
+
+        <p id="contact-error" class="contact-error" role="alert" {{ error ? '' : 'hidden' }}>{{ error }}</p>
+
+        <button type="submit" class="contact-submit">Send</button>
+      </form>
+    </div>
+  </div>
+
+  {% include 'waitlist/_guard_script.html.twig' %}
+  <script>
+  (function () {
+    const form = document.getElementById('contact-form');
+    if (!form || form.hidden) return;
+    const thanks = document.getElementById('contact-thanks');
+    const error = document.getElementById('contact-error');
+    const button = form.querySelector('[type="submit"]');
+
+    WaitlistGuard.prepare(form);
+
+    function fail(message) {
+      WaitlistGuard.reset(form);
+      error.textContent = message || 'Something went wrong. Please try again.';
+      error.hidden = false;
+    }
+
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      button.disabled = true;
+      error.hidden = true;
+      WaitlistGuard.decorate(form);
+
+      WaitlistGuard.ready(form)
+        .then(() => fetch(form.action, {
+          method: 'POST',
+          body: new FormData(form),
+          headers: { 'X-Requested-With': 'XMLHttpRequest', 'Accept': 'application/json' },
+        }))
+        .then(response => response.json())
+        .then(data => {
+          if (!data.success) return fail(data.message);
+          form.hidden = true;
+          thanks.hidden = false;
+          thanks.focus();
+        })
+        .catch(err => fail(WaitlistGuard.failureMessage(err)))
+        .finally(() => { button.disabled = false; });
+    });
+  })();
+  </script>
 {% endblock %}

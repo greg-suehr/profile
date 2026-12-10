@@ -10,7 +10,10 @@ use App\Shared\Repository\ProfileReadingListItemRepository;
 use App\Shared\Repository\ProfileDocumentRepository;
 use App\Shared\Repository\ProfileInfluenceRepository;
 
+use App\Shared\Contact\ContactSubmissionHandler;
+
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
@@ -135,10 +138,30 @@ final class ProfileController extends AbstractController
     ]);
   }
 
-  #[Route('/contact', name: 'profile_contact')]
-  public function contact(): Response
+  # ?from=<slug> is the secret "source": which call to action sent the visitor (home, music…).
+  #[Route('/contact', name: 'profile_contact', methods: ['GET'])]
+  public function contact(Request $request): Response
   {
-    return $this->render('greg/contact.html.twig');
+    return $this->render('greg/contact.html.twig', [
+      'source' => ContactSubmissionHandler::cleanSource($request->query->all()['from'] ?? null),
+    ]);
+  }
+
+  # The form posts with fetch (JSON back). A plain POST (no JS) re-renders the page instead.
+  #[Route('/contact', name: 'profile_contact_submit', methods: ['POST'])]
+  public function contactSubmit(Request $request, ContactSubmissionHandler $handler): Response
+  {
+    $outcome = $handler->handle($request);
+
+    if ($request->isXmlHttpRequest()) {
+      return new JsonResponse(['success' => $outcome->looksSuccessful(), 'message' => $outcome->error], $outcome->httpStatus);
+    }
+
+    return $this->render('greg/contact.html.twig', [
+      'source' => ContactSubmissionHandler::cleanSource($request->request->all()[ContactSubmissionHandler::SOURCE_FIELD] ?? null),
+      'sent' => $outcome->looksSuccessful(),
+      'error' => $outcome->error,
+    ], new Response(status: $outcome->httpStatus));
   }
 
   # TODO: this one

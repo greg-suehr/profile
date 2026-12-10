@@ -4,6 +4,7 @@ namespace App\Shared\Controller\Admin;
 
 use App\Shared\Entity\Album;
 use App\Shared\Entity\BlogPost;
+use App\Shared\Entity\ContactMessage;
 use App\Shared\Entity\Essay;
 use App\Shared\Entity\Play;
 use App\Shared\Entity\Poem;
@@ -25,6 +26,7 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
     routeOptions: ['condition' => "request.getHost() matches '%gregishere_match%'"],
     allowedControllers: [
         BlogPostCrudController::class,
+        ContactMessageCrudController::class,
         ProfileDocumentCrudController::class,
         ProfileReadingListItemCrudController::class,
         ProfileInfluenceCrudController::class,
@@ -56,6 +58,7 @@ class ProfileDashboardController extends AbstractDashboardController
     {
         yield MenuItem::linkToDashboard('Dashboard', 'fa fa-home');
         yield MenuItem::linktoCrud('Blogs', 'fas fa-letter', BlogPost::class);
+        yield MenuItem::linkToCrud('Messages', 'fas fa-envelope', ContactMessage::class);
         yield MenuItem::linkToCrud('Research Docs', 'fas fa-file-pdf', ProfileDocument::class);
         yield MenuItem::linkToCrud('Reading List', 'fas fa-book', ProfileReadingListItem::class);
         yield MenuItem::linkToCrud('Influences', 'fas fa-user', ProfileInfluence::class);
