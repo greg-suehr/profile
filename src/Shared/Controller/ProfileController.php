@@ -170,14 +170,14 @@ final class ProfileController extends AbstractController
   #[Route('/plays/purchase', name: 'profile_plays_purchase')]
   public function plays_purchase(): Response
   {
-    return $this->render('greg/plays-purchase.html.twig');
+    return $this->renderOr404('greg/plays-purchase.html.twig');
   }
 
   # TODO: implement PDF sample file hosting
   #[Route('/plays/read', name: 'profile_plays_read')]
   public function plays_read(): Response
   {
-    return $this->render('greg/plays-read.html.twig');
+    return $this->renderOr404('greg/plays-read.html.twig');
   }
 
   #[Route('/poems', name: 'profile_poems')]
@@ -247,19 +247,32 @@ final class ProfileController extends AbstractController
   #[Route('/poems/purchase', name: 'profile_poems_purchase')]
   public function poems_purchase(): Response
   {
-    return $this->render('greg/poems-purchase.html.twig');
+    return $this->renderOr404('greg/poems-purchase.html.twig');
   }
 
   #[Route('/poems/read', name: 'profile_poems_read')]
   public function poems_read(): Response
   {
     # TODO: fetch by ID from CMS
-    return $this->render('greg/poems-read.html.twig');
+    return $this->renderOr404('greg/poems-read.html.twig');
   }
 
   #[Route('/work/simulations', name: 'profile_simulations')]
   public function simulations(): Response
   {
-    return $this->render('greg/simulations.html.twig');
+    return $this->renderOr404('greg/simulations.html.twig');
+  }
+
+  /**
+   * Render a template that may not exist yet (shelved routes; see SHELVED-gregsuehr.md).
+   * A missing template is a 404, not a 500.
+   */
+  private function renderOr404(string $template): Response
+  {
+    if (!$this->container->get('twig')->getLoader()->exists($template)) {
+      throw $this->createNotFoundException();
+    }
+
+    return $this->render($template);
   }
 }

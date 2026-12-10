@@ -862,3 +862,82 @@ footer {
   text-decoration-color: rgba(232, 180, 75, 0.6);
   text-underline-offset: 3px;
 }
+
+/* Detail pages (greg/poem-show, play-show, album-show) */
+.show-header {
+  margin-bottom: 3rem;
+}
+
+.show-header h1 {
+  margin-bottom: 0.5rem;
+}
+
+.show-meta {
+  font-size: 0.875rem;
+  color: var(--color-accent);
+}
+
+.show-image {
+  display: block;
+  width: 100%;
+  max-width: 24rem;
+  height: auto;
+  border-radius: 4px;
+  margin-bottom: 2.5rem;
+}
+
+.poem-text {
+  white-space: pre-line;
+  font-size: 1.125rem;
+  line-height: 1.75;
+  color: var(--color-text-light);
+  margin-bottom: 1.5rem;
+}
+
+.show-tags {
+  margin: 0 0 1.5rem;
+}
+
+.tracks {
+  list-style: none;
+  max-width: 34em;
+  margin-top: 1rem;
+  border-top: 1px solid var(--color-border);
+}
+
+.track {
+  display: grid;
+  grid-template-columns: 2rem 1fr;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  padding: 0.75rem 0;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.track-number {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--color-accent);
+}
+
+.track-title {
+  color: var(--color-text-light);
+}
+
+.track audio {
+  grid-column: 2;
+  width: 100%;
+  height: 2rem;
+  color-scheme: dark;
+}
+
+@media (min-width: 640px) {
+  .track {
+    grid-template-columns: 2rem 1fr auto;
+  }
+
+  .track audio {
+    grid-column: auto;
+    width: 16rem;
+  }
+}

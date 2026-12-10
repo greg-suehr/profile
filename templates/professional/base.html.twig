@@ -4,7 +4,28 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>{% block page_title %}Greg Suehr{% endblock %}</title>
-  <meta name="description" content="{% block seo_description %}This had a description. In another time, another place it was.{% endblock %}">
+  <meta name="description" content="{% block seo_description %}Greg Suehr is a poet, playwright, and occasional philosopher. He writes software, fixes broken things, and sometimes has a band.{% endblock %}">
+
+  {# One canonical host for every page (this base is only used on gregsuehr.com); drops www, .local and query strings. #}
+  {% set canonical_url = 'https://gregsuehr.com' ~ (app.request ? app.request.pathInfo : '/') %}
+  <link rel="canonical" href="{{ canonical_url }}">
+
+  <link rel="icon" href="{{ asset('images/gregsuehr/favicon.ico') }}" sizes="32x32">
+  <link rel="icon" href="{{ asset('images/gregsuehr/favicon.svg') }}" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="{{ asset('images/gregsuehr/apple-touch-icon.png') }}">
+
+  {# Link previews (Slack, iMessage, LinkedIn…) reuse the page title and description. The blocks are already escaped, so trim + raw. #}
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Greg Suehr">
+  <meta property="og:title" content="{{ block('page_title')|trim|raw }}">
+  <meta property="og:description" content="{{ block('seo_description')|trim|raw }}">
+  <meta property="og:url" content="{{ canonical_url }}">
+  <meta property="og:image" content="https://gregsuehr.com{{ asset('images/gregsuehr/og-image.png') }}">
+  <meta property="og:image:width" content="600">
+  <meta property="og:image:height" content="600">
+  <meta property="og:image:alt" content="A Celtic knot">
+  <meta name="twitter:card" content="summary">
+
   {{ encore_entry_link_tags('portfolio') }}
 </head>
 <body>

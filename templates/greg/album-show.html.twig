@@ -1,57 +1,56 @@
 {# templates/greg/album-show.html.twig #}
-{% extends 'profile_base.html.twig' %}
+{% extends 'professional/base.html.twig' %}
 
-{% block title %}Greg Suehr | {{ album.title }}{% endblock %}
+{% block page_title %}Greg Suehr | {{ album.title }}{% endblock %}
+{% block seo_description %}{{ album.description ? (album.description|split("\n")|first|trim) : parent() }}{% endblock %}
 
-{% block content %}
-<section class="hero-section">
+{% block main_content %}
   <div class="container">
-    <a href="{{ path('profile_albums') }}" class="back-link">&larr; Albums</a>
-    <h1 class="mb-3"><strong>{{ album.title }}</strong></h1>
-    {% if album.releaseYear %}
-      <p class="text-secondary-dark mb-0">{{ album.releaseYear }}</p>
+    <a href="{{ path('profile_albums') }}" class="back-link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
+        <path fill-rule="evenodd" d="M3 10a.75.75 0 01.75-.75h10.638L10.23 5.29a.75.75 0 111.04-1.08l5.5 5.25a.75.75 0 010 1.08l-5.5 5.25a.75.75 0 11-1.04-1.08l4.158-3.96H3.75A.75.75 0 013 10z" clip-rule="evenodd"/>
+      </svg>
+      Music
+    </a>
+    <header class="show-header">
+      <h1>{{ album.title }}</h1>
+      {% if album.releaseYear %}
+        <p class="show-meta">{{ album.releaseYear }}</p>
+      {% endif %}
+    </header>
+
+    {% if album.image %}
+      <img src="{{ asset(album.image) }}" alt="{{ album.title }}" class="show-image">
+    {% endif %}
+
+    <div class="essay">
+      {% if album.description %}
+        {% for para in album.description|replace({"\r\n": "\n"})|split("\n\n") %}
+          {% if para|trim %}<p>{{ para|trim|nl2br }}</p>{% endif %}
+        {% endfor %}
+      {% endif %}
+      {% if album.tags is not empty %}
+        <ul class="tags show-tags">
+          {% for tag in album.tags %}
+            <li class="tag">{{ tag }}</li>
+          {% endfor %}
+        </ul>
+      {% endif %}
+    </div>
+
+    {% set tracks = album.songs|reduce((acc, s) => s.isPublished ? acc|merge([s]) : acc, []) %}
+    {% if tracks is not empty %}
+      <ol class="tracks">
+        {% for song in tracks %}
+          <li class="track">
+            <span class="track-number">{{ song.trackNumber }}</span>
+            <span class="track-title">{{ song.title }}</span>
+            {% if song.audioFilePath %}
+              <audio controls preload="none" src="{{ asset(song.audioFilePath) }}" aria-label="Play {{ song.title }}"></audio>
+            {% endif %}
+          </li>
+        {% endfor %}
+      </ol>
     {% endif %}
   </div>
-</section>
-
-<section class="section">
-  <div class="container">
-    <div class="row g-4">
-      {% if album.image %}
-        <div class="col-12 col-md-5">
-          <img src="{{ asset(album.image) }}" alt="{{ album.title }}" class="img-fluid rounded">
-        </div>
-      {% endif %}
-      <div class="col-12 {{ album.image ? 'col-md-7' : '' }}">
-        {% if album.description %}
-          <p class="lead">{{ album.description }}</p>
-        {% endif %}
-        {% if album.tags is not empty %}
-          <ul class="tags list-inline">
-            {% for tag in album.tags %}
-              <li class="list-inline-item tag">{{ tag }}</li>
-            {% endfor %}
-          </ul>
-        {% endif %}
-
-        {% if album.songs is not empty %}
-          <ol class="track-list list-group list-group-flush mt-3">
-            {% for song in album.songs %}
-              {% if song.isPublished %}
-                <li class="list-group-item d-flex justify-content-between align-items-center px-0">
-                  <span>
-                    {% if song.trackNumber %}{{ song.trackNumber }}. {% endif %}{{ song.title }}
-                  </span>
-                  {% if song.audioFilePath %}
-                    <audio controls src="{{ asset(song.audioFilePath) }}" style="height: 32px;"></audio>
-                  {% endif %}
-                </li>
-              {% endif %}
-            {% endfor %}
-          </ol>
-        {% endif %}
-      </div>
-    </div>
-  </div>
-</section>
 {% endblock %}

@@ -36,13 +36,17 @@ class SamsonController extends AbstractController
   }
 
   // TODO: store and map individual media pages
-  #[Route('/media/{id}', name: 'samson_media_view')]
+  #[Route('/media/{id}', name: 'samson_media_view', requirements: ['id' => '[a-z0-9-]+'])]
   public function view_media(
     Request $request,
     string $id)
     : Response
   {
-    // TODO return a better 404
-    return $this->render("samson/media/$id.html.twig");
+    $template = "samson/media/$id.html.twig";
+    if (!$this->container->get('twig')->getLoader()->exists($template)) {
+      throw new NotFoundHttpException();
+    }
+
+    return $this->render($template);
   }
 }

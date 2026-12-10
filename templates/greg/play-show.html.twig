@@ -1,52 +1,48 @@
 {# templates/greg/play-show.html.twig #}
-{% extends 'profile_base.html.twig' %}
+{% extends 'professional/base.html.twig' %}
 
-{% block title %}Greg Suehr | {{ play.title }}{% endblock %}
+{% block page_title %}Greg Suehr | {{ play.title }}{% endblock %}
+{% block seo_description %}{{ play.blurb ?: parent() }}{% endblock %}
 
-{% block content %}
-<section class="hero-section">
+{% block main_content %}
   <div class="container">
-    <a href="{{ path('profile_plays') }}" class="back-link">&larr; Plays</a>
-    <h1 class="mb-3"><strong>{{ play.title }}</strong></h1>
-    <p class="text-secondary-dark mb-0">
-      {% if play.genre %}{{ play.genre }}{% endif %}
-      {% if play.runtimeMinutes %} · {{ play.runtimeMinutes }} min{% endif %}
-      {% if play.premiereYear %} · {{ play.premiereYear }}{% endif %}
-    </p>
-  </div>
-</section>
-
-<section class="section">
-  <div class="container">
-    <div class="row g-4">
-      {% if play.image %}
-        <div class="col-12 col-md-5">
-          <img src="{{ asset(play.image) }}" alt="{{ play.title }}" class="img-fluid rounded">
-        </div>
+    <a href="{{ path('profile_plays') }}" class="back-link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
+        <path fill-rule="evenodd" d="M3 10a.75.75 0 01.75-.75h10.638L10.23 5.29a.75.75 0 111.04-1.08l5.5 5.25a.75.75 0 010 1.08l-5.5 5.25a.75.75 0 11-1.04-1.08l4.158-3.96H3.75A.75.75 0 013 10z" clip-rule="evenodd"/>
+      </svg>
+      Playscripts
+    </a>
+    <header class="show-header">
+      <h1>{{ play.title }}</h1>
+      {% set meta = [play.genre, play.runtimeMinutes ? play.runtimeMinutes ~ ' min' : null, play.premiereYear]|filter(v => v) %}
+      {% if meta is not empty %}
+        <p class="show-meta">{{ meta|join(' · ') }}</p>
       {% endif %}
-      <div class="col-12 {{ play.image ? 'col-md-7' : '' }}">
-        {% if play.blurb %}
-          <p class="lead">{{ play.blurb }}</p>
-        {% endif %}
-        {% if play.description %}
-          <p class="text-secondary-dark" style="white-space: pre-line;">{{ play.description }}</p>
-        {% endif %}
-        {% if play.tags is not empty %}
-          <ul class="tags list-inline">
-            {% for tag in play.tags %}
-              <li class="list-inline-item tag">{{ tag }}</li>
-            {% endfor %}
-          </ul>
-        {% endif %}
-        {% if play.filePath %}
-          <p>
-            <a href="{{ asset(play.filePath) }}" class="btn btn-outline-primary" target="_blank" rel="noopener">
-              Read the script
-            </a>
-          </p>
-        {% endif %}
-      </div>
+    </header>
+
+    {% if play.image %}
+      <img src="{{ asset(play.image) }}" alt="{{ play.title }}" class="show-image">
+    {% endif %}
+
+    <div class="essay">
+      {% if play.blurb %}
+        <p>{{ play.blurb }}</p>
+      {% endif %}
+      {% if play.description %}
+        {% for para in play.description|replace({"\r\n": "\n"})|split("\n\n") %}
+          {% if para|trim %}<p>{{ para|trim|nl2br }}</p>{% endif %}
+        {% endfor %}
+      {% endif %}
+      {% if play.tags is not empty %}
+        <ul class="tags show-tags">
+          {% for tag in play.tags %}
+            <li class="tag">{{ tag }}</li>
+          {% endfor %}
+        </ul>
+      {% endif %}
+      {% if play.filePath %}
+        <p><a href="{{ asset(play.filePath) }}" target="_blank" rel="noopener">Read the script</a></p>
+      {% endif %}
     </div>
   </div>
-</section>
 {% endblock %}
