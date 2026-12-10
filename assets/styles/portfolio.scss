@@ -737,7 +737,7 @@ footer {
   margin-bottom: 1.25rem;
 }
 
-/* Home page (professional/index.html.twig) — short bio, Dec 2026 */
+/* Home page (professional/index.html.twig) */
 .intro {
   padding-top: clamp(4rem, 18vh, 10rem);
 }
@@ -836,4 +836,29 @@ footer {
   margin-top: 0.75rem;
   font-size: 0.875rem;
   color: var(--color-text);
+}
+
+/* Prose quotations (greg/philosophy.html.twig): same frame as .essay-verse, normal wrapping */
+.essay-quote blockquote {
+  white-space: normal;
+}
+
+.essay-quote blockquote p {
+  margin-bottom: 0.75rem;
+}
+
+.essay-quote blockquote p:last-child {
+  margin-bottom: 0;
+}
+
+/* Year-grouped lists (greg/plays.html.twig): the year prints once, entries stack beside it */
+.item-entry + .item-entry {
+  margin-top: 2rem;
+}
+
+/* Links inside prose on section pages (poems, music) */
+.essay a {
+  text-decoration: underline;
+  text-decoration-color: rgba(232, 180, 75, 0.6);
+  text-underline-offset: 3px;
 }

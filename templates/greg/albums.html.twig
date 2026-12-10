@@ -1,60 +1,49 @@
 {# templates/greg/albums.html.twig #}
-{% extends 'profile_base.html.twig' %}
+{% extends 'professional/base.html.twig' %}
 
-{% block title %}Greg Suehr | Music{% endblock %}
+{% block page_title %}Greg Suehr | Music{% endblock %}
+{% block seo_description %}Greg Suehr's band projects, songwriting, and scores.{% endblock %}
 
-{% block content %}
-<section class="hero-section">
+{% block main_content %}
   <div class="container">
-    <h1 class="mb-3"><strong>Music</strong></h1>
-  </div>
-</section>
+    <a href="/" class="back-link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
+        <path fill-rule="evenodd" d="M3 10a.75.75 0 01.75-.75h10.638L10.23 5.29a.75.75 0 111.04-1.08l5.5 5.25a.75.75 0 010 1.08l-5.5 5.25a.75.75 0 11-1.04-1.08l4.158-3.96H3.75A.75.75 0 013 10z" clip-rule="evenodd"/>
+      </svg>
+      Greg Suehr
+    </a>
+    <h1>Music</h1>
 
-<section class="section">
-  <div class="container">
     {% if albums is empty %}
-      <p class="text-secondary-dark">
-        My latest band project (Inseam) is on hiatus. 
-      </p>
-      <p class="text-secondary-dark">
-        I still songwrite for (and sometimes perform as) The Hospital Bunks.
-      </p>
-      <p class="text-secondary-dark">
-        Lately, my focus is on creating instrumental scores and soundtracks for various media projects.
-        You might find some samples on <a href="https://soundcloud.com/gregory-suehr">SoundCloud</a>, where I sometimes share work in progress.
-      </p>
-      <p class="text-secondary-dark">
-        If you have a game, film, or other project and need an affordable, creative collaborator to help bring your stories life with music, you should <a href="/contact">hit me up</a>.
-      </p>
+      <div class="essay">
+        <p>My latest band project (Inseam) is on hiatus.</p>
+        <p>I still songwrite for (and sometimes perform as) The Hospital Bunks.</p>
+        <p>
+          Lately, my focus is on creating instrumental scores and soundtracks for various media projects.
+          You might find some samples on <a href="https://soundcloud.com/gregory-suehr">SoundCloud</a>, where I sometimes share work in progress.
+        </p>
+        <p>
+          If you have a game, film, or other project and need an affordable, creative collaborator to help bring your stories to life with music,
+          you should <a href="/contact">hit me up</a>.
+        </p>
+      </div>
     {% else %}
-    <div class="row g-4">
       {% for album in albums %}
-        <div class="col-12 col-md-6 col-lg-4">
-          <article class="card h-100 border-0 shadow-sm">
-            {% if album.image %}
-              <img src="{{ asset(album.image) }}" alt="{{ album.title }}" class="card-img-top img-fluid">
+        <article class="item">
+          <div class="item-date">{{ album.releaseYear }}</div>
+          <div>
+            <h2 class="item-title">
+              <a href="{{ path('profile_album_show', {slug: album.slug}) }}">{{ album.title }}</a>
+            </h2>
+            {% if album.description %}
+              <p class="item-description">{{ album.description }}</p>
             {% endif %}
-            <div class="card-body d-flex flex-column">
-              <h3 class="h5 mb-2">
-                <a href="{{ path('profile_album_show', {slug: album.slug}) }}" class="stretched-link text-decoration-none">
-                  {{ album.title }}
-                </a>
-                {% if album.releaseYear %}
-                  <span class="text-secondary-dark small">({{ album.releaseYear }})</span>
-                {% endif %}
-              </h3>
-              <p class="text-secondary-dark mb-0 small">
-                {{ album.songs|length }} track{{ album.songs|length == 1 ? '' : 's' }}
-              </p>
-              {% if album.description %}
-                <p class="text-secondary-dark mb-0">{{ album.description }}</p>
-              {% endif %}
-            </div>
-          </article>
-        </div>
+            <ul class="tags">
+              <li class="tag">{{ album.songs|length }} track{{ album.songs|length == 1 ? '' : 's' }}</li>
+            </ul>
+          </div>
+        </article>
       {% endfor %}
-    </div>
     {% endif %}
   </div>
-</section>
 {% endblock %}

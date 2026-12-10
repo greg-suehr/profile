@@ -17,24 +17,29 @@
     {% if plays is empty %}
       <p>No plays published yet — check back soon.</p>
     {% else %}
-      {% for play in plays %}
-        <article class="item">
-          <div class="item-date">{{ play.premiereYear }}</div>
+      {% set years = plays|reduce((acc, p) => p.premiereYear in acc ? acc : acc|merge([p.premiereYear]), []) %}
+      {% for year in years %}
+        <div class="item item-group">
+          <div class="item-date">{{ year }}</div>
           <div>
-            <h2 class="item-title">
-              <a href="{{ path('profile_play_show', {slug: play.slug}) }}">{{ play.title }}</a>
-            </h2>
-            {% if play.blurb %}
-              <p class="item-description">{{ play.blurb }}</p>
-            {% endif %}
-            {% if play.genre or play.runtimeMinutes %}
-              <ul class="tags">
-                {% if play.genre %}<li class="tag">{{ play.genre }}</li>{% endif %}
-                {% if play.runtimeMinutes %}<li class="tag">{{ play.runtimeMinutes }} min</li>{% endif %}
-              </ul>
-            {% endif %}
+            {% for play in plays|filter(p => p.premiereYear == year) %}
+              <article class="item-entry">
+                <h2 class="item-title">
+                  <a href="{{ path('profile_play_show', {slug: play.slug}) }}">{{ play.title }}</a>
+                </h2>
+                {% if play.blurb %}
+                  <p class="item-description">{{ play.blurb }}</p>
+                {% endif %}
+                {% if play.genre or play.runtimeMinutes %}
+                  <ul class="tags">
+                    {% if play.genre %}<li class="tag">{{ play.genre }}</li>{% endif %}
+                    {% if play.runtimeMinutes %}<li class="tag">{{ play.runtimeMinutes }} min</li>{% endif %}
+                  </ul>
+                {% endif %}
+              </article>
+            {% endfor %}
           </div>
-        </article>
+        </div>
       {% endfor %}
     {% endif %}
   </div>
