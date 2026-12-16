@@ -16,12 +16,11 @@ use Symfony\Component\Security\Csrf\CsrfToken;
 use Symfony\Component\Security\Csrf\CsrfTokenManagerInterface;
 
 /**
- * The gregsuehr.com contact form. Same defences as the waitlist (rate limits, CSRF, WaitlistGuard,
+ * The contact forms on gregsuehr.com and gregishere.com (see ContactSite). Same defences as the waitlist (rate limits, CSRF, WaitlistGuard,
  * Turnstile, rejection log), then: save the message, then email Greg about it.
  */
 final class ContactSubmissionHandler
 {
-    public const REJECTION_SOURCE = 'gregsuehr_contact';
     public const CSRF_ID = 'contact';
     public const TURNSTILE_ACTION = 'contact';
 
@@ -53,12 +52,12 @@ final class ContactSubmissionHandler
         return \is_string($value) && 1 === preg_match('/^[a-z0-9-]{1,32}$/', $value) ? $value : null;
     }
 
-    public function handle(Request $request): ContactOutcome
+    public function handle(Request $request, ContactSite $site = ContactSite::GregSuehr): ContactOutcome
     {
         $ip = $request->getClientIp() ?? 'unknown';
         foreach ([$this->contactBurstLimiter, $this->contactDailyLimiter] as $limiter) {
             if (!$limiter->create($ip)->consume()->isAccepted()) {
-                return $this->reject($request, 'rate_limited', ContactOutcome::error(429, 'Too many messages. Please try again later.'));
+                return $this->reject($request, $site, 'rate_limited', ContactOutcome::error(429, 'Too many messages. Please try again later.'));
             }
         }
 
@@ -66,39 +65,39 @@ final class ContactSubmissionHandler
 
         $csrf = $input['_token'] ?? null;
         if (!\is_string($csrf) || !$this->csrfTokenManager->isTokenValid(new CsrfToken(self::CSRF_ID, $csrf))) {
-            return $this->reject($request, 'csrf', ContactOutcome::error(400, 'Invalid security token. Please refresh and try again.'));
+            return $this->reject($request, $site, 'csrf', ContactOutcome::error(400, 'Invalid security token. Please refresh and try again.'));
         }
 
         $verdict = $this->guard->inspect($request);
         if ($verdict->silent) {
-            return $this->reject($request, (string) $verdict->reason, ContactOutcome::dropped(), $verdict->email, $this->turnstilePassed($request));
+            return $this->reject($request, $site, (string) $verdict->reason, ContactOutcome::dropped(), $verdict->email, $this->turnstilePassed($request));
         }
         if (!$verdict->passed) {
-            return $this->reject($request, 'expired', ContactOutcome::error(400, 'This form has expired. Please refresh the page and try again.'));
+            return $this->reject($request, $site, 'expired', ContactOutcome::error(400, 'This form has expired. Please refresh the page and try again.'));
         }
 
         $email = trim((string) $verdict->email);
         $name = self::singleLine($input[self::NAME_FIELD] ?? null);
         $message = self::multiLine($input[self::MESSAGE_FIELD] ?? null);
 
-        if ('' === $name) {
-            return $this->reject($request, 'missing_name', ContactOutcome::error(400, 'Please tell me your name.'), $email);
+        if ('' === $name && $site->requiresName()) {
+            return $this->reject($request, $site, 'missing_name', ContactOutcome::error(400, 'Please tell me your name.'), $email);
         }
         if (mb_strlen($name) > self::NAME_MAX) {
-            return $this->reject($request, 'long_name', ContactOutcome::error(400, 'That name is a little long. Please shorten it.'), $email);
+            return $this->reject($request, $site, 'long_name', ContactOutcome::error(400, 'That name is a little long. Please shorten it.'), $email);
         }
         if ('' === $email || \strlen($email) > 255 || false === filter_var($email, \FILTER_VALIDATE_EMAIL)) {
-            return $this->reject($request, 'invalid_email', ContactOutcome::error(400, 'Please enter a valid email address.'), $email);
+            return $this->reject($request, $site, 'invalid_email', ContactOutcome::error(400, 'Please enter a valid email address.'), $email);
         }
         if ('' === $message) {
-            return $this->reject($request, 'missing_message', ContactOutcome::error(400, 'Please write a message.'), $email);
+            return $this->reject($request, $site, 'missing_message', ContactOutcome::error(400, 'Please write a message.'), $email);
         }
         if (mb_strlen($message) > self::MESSAGE_MAX) {
-            return $this->reject($request, 'long_message', ContactOutcome::error(400, sprintf('Please keep your message under %s characters.', number_format(self::MESSAGE_MAX))), $email);
+            return $this->reject($request, $site, 'long_message', ContactOutcome::error(400, sprintf('Please keep your message under %s characters.', number_format(self::MESSAGE_MAX))), $email);
         }
 
         if (!$this->turnstilePassed($request)) {
-            return $this->reject($request, 'turnstile', ContactOutcome::error(400, "We couldn't verify you're human. Please try again."), $email, false);
+            return $this->reject($request, $site, 'turnstile', ContactOutcome::error(400, "We couldn't verify you're human. Please try again."), $email, false);
         }
 
         $contact = new ContactMessage(
@@ -107,6 +106,7 @@ final class ContactSubmissionHandler
             message: $message,
             source: self::cleanSource($input[self::SOURCE_FIELD] ?? null),
             createdAt: $this->clock->now(),
+            site: $site->value,
         );
         $this->entityManager->persist($contact);
         $this->entityManager->flush();
@@ -117,9 +117,9 @@ final class ContactSubmissionHandler
         return ContactOutcome::saved($contact);
     }
 
-    private function reject(Request $request, string $reason, ContactOutcome $outcome, ?string $email = null, ?bool $turnstilePassed = null): ContactOutcome
+    private function reject(Request $request, ContactSite $site, string $reason, ContactOutcome $outcome, ?string $email = null, ?bool $turnstilePassed = null): ContactOutcome
     {
-        $this->rejections->record($request, self::REJECTION_SOURCE, $reason, $email, $turnstilePassed);
+        $this->rejections->record($request, $site->rejectionSource(), $reason, $email, $turnstilePassed);
 
         return $outcome;
     }

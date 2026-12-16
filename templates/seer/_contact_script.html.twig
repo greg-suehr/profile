@@ -1,0 +1,46 @@
+{# Sends every [data-contact-form] on the page with fetch; same flow as gregsuehr.com/contact.
+   Brings the guard script (Turnstile + WaitlistGuard) with it, so pages using it empty the popup block. #}
+{% include 'waitlist/_guard_script.html.twig' %}
+<script>
+(function () {
+  document.querySelectorAll('[data-contact-form]').forEach(function (form) {
+    if (form.hidden) return;
+    const box = form.closest('.seer-contact');
+    const thanks = box.querySelector('[data-contact-thanks]');
+    const error = form.querySelector('[data-contact-error]');
+    const button = form.querySelector('[type="submit"]');
+
+    WaitlistGuard.prepare(form);
+
+    function fail(message) {
+      WaitlistGuard.reset(form);
+      error.textContent = message || 'Something went wrong. Please try again.';
+      error.hidden = false;
+    }
+
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      button.disabled = true;
+      button.textContent = 'Sending…';
+      error.hidden = true;
+      WaitlistGuard.decorate(form);
+
+      WaitlistGuard.ready(form)
+        .then(() => fetch(form.action, {
+          method: 'POST',
+          body: new FormData(form),
+          headers: { 'X-Requested-With': 'XMLHttpRequest', 'Accept': 'application/json' },
+        }))
+        .then(response => response.json())
+        .then(data => {
+          if (!data.success) return fail(data.message);
+          form.hidden = true;
+          thanks.hidden = false;
+          thanks.focus();
+        })
+        .catch(err => fail(WaitlistGuard.failureMessage(err)))
+        .finally(() => { button.disabled = false; button.textContent = 'Send to Greg'; });
+    });
+  });
+})();
+</script>

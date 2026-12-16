@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Tests\Shared\Contact;
 
 use App\Shared\Contact\ContactNotifier;
+use App\Shared\Contact\ContactSite;
 use App\Shared\Contact\ContactSubmissionHandler;
 use App\Shared\Entity\ContactMessage;
 use App\Shared\Entity\WaitlistRejection;
@@ -64,6 +65,7 @@ final class ContactSubmissionHandlerTest extends TestCase
         self::assertSame('ada@example.org', $contact->getEmail());
         self::assertSame("Hello Greg,\n\nI liked the plays.", $contact->getMessage());
         self::assertSame('music', $contact->getSource());
+        self::assertSame('gregsuehr.com', $contact->getSite());
         self::assertNotNull($contact->getNotifiedAt());
 
         self::assertCount(1, $this->sent);
@@ -74,6 +76,43 @@ final class ContactSubmissionHandlerTest extends TestCase
         self::assertSame('ada@example.org', $email->getReplyTo()[0]->getAddress());
         self::assertStringContainsString('I liked the plays.', (string) $email->getTextBody());
         self::assertStringContainsString('Came from: music', (string) $email->getTextBody());
+        self::assertSame('Message from Ada Lovelace via gregsuehr.com', $email->getSubject());
+    }
+
+    public function testGregIsHereMessageNeedsNoNameAndSaysWhichSiteItCameFrom(): void
+    {
+        $payload = $this->payload();
+        unset($payload['name']);
+        $payload['source'] = 'build';
+
+        $outcome = $this->handler()->handle($this->post($payload, 'gregishere.com'), ContactSite::GregIsHere);
+
+        self::assertTrue($outcome->looksSuccessful());
+        $contact = $this->savedContact();
+        self::assertSame('', $contact->getName());
+        self::assertSame('gregishere.com', $contact->getSite());
+        self::assertSame('build', $contact->getSource());
+
+        $email = $this->sent[0];
+        self::assertInstanceOf(Email::class, $email);
+        self::assertSame('Message from ada@example.org via gregishere.com', $email->getSubject());
+        self::assertSame(self::TO, $email->getTo()[0]->getAddress());
+        self::assertSame('ada@example.org', $email->getReplyTo()[0]->getAddress());
+        self::assertStringContainsString('From: ada@example.org', (string) $email->getTextBody());
+        self::assertStringContainsString('Came from: build', (string) $email->getTextBody());
+    }
+
+    public function testGregIsHereStillNeedsAnEmailAndAMessageAndLogsUnderItsOwnSource(): void
+    {
+        $payload = array_replace($this->payload(), ['message' => ' ']);
+        unset($payload['name']);
+
+        $outcome = $this->handler()->handle($this->post($payload, 'gregishere.com'), ContactSite::GregIsHere);
+
+        self::assertSame(400, $outcome->httpStatus);
+        self::assertSame([], $this->contacts());
+        self::assertSame('missing_message', $this->rejections()[0]->getReason());
+        self::assertSame('gregishere_contact', $this->rejections()[0]->getSource());
     }
 
     public function testMessageIsKeptWhenTheEmailFails(): void
@@ -243,7 +282,7 @@ final class ContactSubmissionHandlerTest extends TestCase
         return $payload;
     }
 
-    private function post(array $payload): Request
+    private function post(array $payload, string $host = 'gregsuehr.com'): Request
     {
         // '@email' in a data provider stands for the guard's per-session email field name.
         if (\array_key_exists('@email', $payload)) {
@@ -251,7 +290,7 @@ final class ContactSubmissionHandlerTest extends TestCase
             unset($payload['@email']);
         }
 
-        $request = Request::create('https://gregsuehr.com/contact', 'POST', $payload, server: ['REMOTE_ADDR' => '203.0.113.7']);
+        $request = Request::create('https://'.$host.'/contact', 'POST', $payload, server: ['REMOTE_ADDR' => '203.0.113.7']);
         $request->setSession($this->session);
 
         return $request;

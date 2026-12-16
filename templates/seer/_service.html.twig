@@ -1,0 +1,19 @@
+{% extends 'seer/base.html.twig' %}
+{% block title %}{{ title }} · Greg Suehr · Seer Techne{% endblock %}
+{% block meta %}<meta name="description" content="{{ description }}">{% endblock %}
+{% block body_class %}hook-body{% endblock %}
+{% block popup %}{% endblock %}
+{% block main_content %}
+<div class="hook">
+  {% include 'seer/_page_top.html.twig' with { from: topic ~ '-top' } %}
+  <article class="hook-page">
+    <a class="hook-back" href="{{ path('seer_home') }}#{{ topic }}">← All services</a>
+    <h1>{{ title }}</h1>
+    {% block copy %}{% endblock %}
+    {% include 'seer/_projects.html.twig' with { topic: topic } only %}
+    <h2 id="contact">Write to me</h2>
+    {% include 'seer/_contact_form.html.twig' with { source: topic, form_id: topic ~ '-contact' } %}
+  </article>
+</div>
+{% include 'seer/_contact_script.html.twig' %}
+{% endblock %}

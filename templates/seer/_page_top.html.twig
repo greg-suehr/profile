@@ -1,0 +1,9 @@
+<header class="hook-top">
+  <a href="{{ path('seer_home') }}" class="hook-mark">Seer Techne</a>
+  <span class="hook-by">Greg Suehr · Pittsburgh, PA</span>
+  {% if on_contact|default(false) %}
+    <a class="hook-write" href="{{ path('seer_home') }}">All services</a>
+  {% else %}
+    <a class="hook-write" href="{{ path('seer_contact', {from: from|default('top')}) }}">Write to Greg</a>
+  {% endif %}
+</header>

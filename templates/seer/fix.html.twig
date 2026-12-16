@@ -1,0 +1,13 @@
+{% extends 'seer/_service.html.twig' %}
+{% set topic = 'fix' %}
+{% set title = 'Data, reporting and integrations' %}
+{% set description = 'I investigate conflicting reports, repair data pipelines and build integrations between business systems.' %}
+{% set prompt = 'What isn’t adding up?' %}
+{% block copy %}
+  <p>How much did we sell last month?</p>
+  <p>An order comes in on the 31st. It ships on the 2nd. Half of it comes back three weeks later. Ask the people in sales, shipping and accounting about that order and you may get three perfectly reasonable answers.</p>
+  <p>I’d start by asking what you intend to do with the number.</p>
+  <h2>Following one order</h2>
+  <p>Once we know which question we’re answering, we can follow that order through each system. Did a second shipment get counted as a second sale? Did the return ever make it back to the store? What happens if we run the import again?</p>
+  <p>This is the sort of work I particularly enjoy. I design databases, write and debug data pipelines, and untangle the occasional convoluted query. I can also build checks that catch the same problem the next time it happens.</p>
+{% endblock %}

@@ -1,0 +1,32 @@
+{#
+  The gregishere.com contact form: email + message (ContactSubmissionHandler, ContactSite::GregIsHere).
+  Params: source (secret ?from= slug), sent, error, compact (shorter textarea), form_id.
+  Needs seer/_contact_script.html.twig and waitlist/_guard_script.html.twig on the page.
+#}
+{% set guard = waitlist_guard() %}
+{% set sent = sent|default(false) %}
+{% set error = error|default(null) %}
+{% set form_id = form_id|default('seer-contact') %}
+<div class="seer-contact">
+  <p class="seer-contact-thanks" data-contact-thanks tabindex="-1" {{ sent ? '' : 'hidden' }}>Thanks for writing. I’ll get back to you by email. — Greg</p>
+
+  <form id="{{ form_id }}" class="seer-contact-form" data-contact-form action="{{ path('seer_contact_submit') }}" method="post" {{ sent ? 'hidden' }}>
+    <div class="seer-contact-field">
+      <label for="{{ form_id }}-email">Your email</label>
+      <input id="{{ form_id }}-email" name="{{ guard.email_field }}" type="email" required maxlength="255" autocomplete="email">
+    </div>
+    <div class="seer-contact-field">
+      <label for="{{ form_id }}-message" data-prompt-label>{{ prompt|default('Message') }}</label>
+      <textarea id="{{ form_id }}-message" name="message" rows="{{ compact|default(false) ? 3 : 7 }}" required maxlength="5000"></textarea>
+    </div>
+
+    {# The secret source: which call to action brought them here (?from=…, or the need picked on /). #}
+    <input type="hidden" name="source" value="{{ source|default('') }}" data-contact-source>
+    <input type="hidden" name="_token" value="{{ csrf_token('contact') }}">
+    {% include 'waitlist/_guard_fields.html.twig' with { guard: guard, turnstile_action: 'contact' } %}
+
+    <p class="seer-contact-error" data-contact-error role="alert" {{ error ? '' : 'hidden' }}>{{ error }}</p>
+
+    <button type="submit" class="seer-contact-submit">Send to Greg</button>
+  </form>
+</div>

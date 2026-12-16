@@ -9,7 +9,7 @@ use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 
 /**
- * A message sent through the gregsuehr.com /contact form.
+ * A message sent through a contact form: gregsuehr.com /contact or gregishere.com (see ContactSite).
  * The row is the record; the email to Greg is only a notification (see ContactNotifier).
  */
 #[ORM\Entity(repositoryClass: ContactMessageRepository::class)]
@@ -39,12 +39,15 @@ class ContactMessage
         private ?string $source,
         #[ORM\Column(type: Types::DATETIME_IMMUTABLE)]
         private \DateTimeImmutable $createdAt,
+        /** The site whose form it came through ("gregsuehr.com", "gregishere.com"); null on rows from before 2026-12-16. */
+        #[ORM\Column(length: 64, nullable: true)]
+        private ?string $site = null,
     ) {
     }
 
     public function __toString(): string
     {
-        return sprintf('%s <%s>', $this->name, $this->email);
+        return '' === $this->name ? $this->email : sprintf('%s <%s>', $this->name, $this->email);
     }
 
     public function getId(): ?int
@@ -70,6 +73,11 @@ class ContactMessage
     public function getSource(): ?string
     {
         return $this->source;
+    }
+
+    public function getSite(): ?string
+    {
+        return $this->site;
     }
 
     public function getCreatedAt(): \DateTimeImmutable

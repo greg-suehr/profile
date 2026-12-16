@@ -4,8 +4,8 @@
   --color-accent: #c4a77d;
   --color-muted: #6b6b6b;
   
-  --font-display: 'Instrument Serif', Georgia, serif;
-  --font-body: 'DM Sans', system-ui, sans-serif;
+  --font-display: 'Bitter', Georgia, serif;
+  --font-body: 'Public Sans', system-ui, sans-serif;
   
   --sidebar-width: 80px;
   --logo-position: 40px;  
@@ -381,4 +381,178 @@ body.sidebars-active .main-content {
   z-index: 9999;
   border-radius: 4px;
   opacity: 0;
+}
+
+/* Seer Techne */
+body.hook-body {
+  background: #111311;
+  color: var(--color-light);
+  color-scheme: dark;
+  font-synthesis: none;
+}
+
+.hook {
+  --hook-dim: #bbbcb3;
+  --hook-line: #41443e;
+  --color-accent: #e1bf89;
+  max-width: 74rem;
+  margin: auto;
+  padding: 0 clamp(1.15rem, 5vw, 4rem) 3rem;
+
+  [hidden] { display: none !important; }
+  a { color: var(--color-accent); text-underline-offset: 0.22em; }
+  a:hover { color: var(--color-light); }
+  :focus-visible { outline: 2px solid var(--color-accent); outline-offset: 4px; }
+  h1, h2, .hook-mark {
+    font-family: var(--font-display);
+    line-height: 1.15;
+    font-weight: 500;
+    letter-spacing: -0.035em;
+    text-wrap: balance;
+  }
+  h1 { font-size: clamp(2rem, 5vw, 3.35rem); }
+  h2 { font-size: clamp(1.45rem, 3vw, 1.85rem); }
+}
+
+.hook-top {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  padding: 1.15rem 0;
+  border-bottom: 1px solid var(--hook-line);
+  font-size: 0.9375rem;
+}
+
+.hook-top .hook-mark {
+  color: var(--color-light);
+  font-size: clamp(1.3rem, 3vw, 1.75rem);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.hook-by { color: var(--hook-dim); }
+.hook-write { margin-left: auto; padding: 0.65rem 0; }
+.hook-stage { padding-top: clamp(2rem, 5vw, 4rem); }
+.hook-stage .hook-headline {
+  max-width: 23ch;
+  font-size: clamp(2.15rem, 5.9vw, 4.35rem);
+  line-height: 1.08;
+}
+
+.hook-intro {
+  margin-top: 1.5rem;
+  max-width: 65ch;
+  font-size: clamp(1.04rem, 1.7vw, 1.2rem);
+  color: #dedfd6;
+}
+.hook-ask { margin: 2.5rem 0 1rem; }
+.hook-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr);
+  gap: clamp(2rem, 6vw, 5rem);
+}
+
+.hook-needs { list-style: none; border-top: 1px solid var(--hook-line); }
+.hook-needs .hook-need {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1rem;
+  padding: 1rem 0;
+  border-bottom: 1px solid var(--hook-line);
+  color: var(--color-light);
+  font-size: clamp(1rem, 1.6vw, 1.14rem);
+  line-height: 1.45;
+  text-decoration: none;
+
+  &::after { content: '→'; color: var(--color-accent); }
+  &:hover, &[aria-pressed="true"] { color: var(--color-accent); }
+  &[aria-pressed="true"] { box-shadow: inset 3px 0 var(--color-accent); padding-left: 0.85rem; }
+}
+
+.hook-panel { scroll-margin-top: 1rem; }
+.hook-gist { font-size: 1.0625rem; color: #dedfd6; }
+.hook-more { display: inline-block; margin: 0.7rem 0 1.35rem; font-size: 1rem; }
+
+.hook-page {
+  max-width: 40rem;
+  margin: 0 auto;
+  padding: clamp(2rem, 5vw, 4rem) 0;
+  font-size: 1.1rem;
+  line-height: 1.7;
+  color: #dedfd6;
+  overflow-wrap: anywhere;
+
+  .hook-back { display: inline-block; margin-bottom: 1.6rem; font-size: 0.95rem; }
+  h1, h2 { color: var(--color-light); }
+  h1 { margin-bottom: 1.5rem; }
+  h2 { margin: 2.25rem 0 0.85rem; }
+  p + p { margin-top: 1rem; }
+  .seer-contact { margin-top: 1.25rem; }
+}
+.seer-projects {
+  border-top: 1px solid var(--hook-line);
+  margin-top: 2.5rem;
+  padding-top: 2rem;
+  h2 { margin: 0 0 1rem; }
+  ul { list-style: none; }
+  a { display: inline-block; padding: 0.6rem 0; }
+}
+
+/* The contact form (seer/_contact_form.html.twig) */
+.seer-contact-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  margin-bottom: 0.75rem;
+
+  label { font-size: 0.875rem; color: var(--hook-dim, #a9a69e); }
+
+  input, textarea {
+    font: inherit;
+    font-size: 1rem;
+    color: var(--color-light);
+    background: #151515;
+    border: 1px solid #74786e;
+    border-radius: 4px;
+    padding: 0.55rem 0.7rem;
+    resize: vertical;
+
+    &:hover { border-color: #aaa; }
+    &:focus { border-color: var(--color-accent); }
+  }
+}
+
+.seer-contact-submit {
+  font: inherit;
+  font-size: 1rem;
+  font-weight: 500;
+  color: var(--color-dark);
+  background: var(--color-accent);
+  border: 0;
+  border-radius: 4px;
+  padding: 0.55rem 1.4rem;
+  cursor: pointer;
+
+  &:hover { background: #d4bb94; }
+  &:disabled { cursor: progress; }
+}
+
+.seer-contact-error { color: #f0a29a; font-size: 0.9375rem; margin-bottom: 0.75rem; }
+
+.seer-contact-thanks {
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  color: var(--color-light);
+}
+
+@media (max-width: 768px) {
+  .hook-grid { grid-template-columns: minmax(0, 1fr); gap: 1.5rem; }
+  .hook-by { display: none; }
+  .hook-top { gap: 0.5rem; flex-wrap: wrap; }
+  .hook-needs .hook-need[aria-pressed="true"]::after { content: '↓'; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
 }

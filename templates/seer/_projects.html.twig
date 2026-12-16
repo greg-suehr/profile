@@ -1,0 +1,15 @@
+{# Add published work once here. Each entry appears on the homepage and the matching service pages.
+   Example: { title: 'Project title', url: path('your_project_route'), topics: ['consult', 'fix'] }
+   Available topics: consult, build, fix, create, own. #}
+{% set projects = [] %}
+{% set related = projects|filter(project => topic == 'home' or topic in project.topics) %}
+{% if related %}
+  <section class="seer-projects" id="projects" aria-labelledby="projects-heading">
+    <h2 id="projects-heading">Selected work</h2>
+    <ul>
+      {% for project in related %}
+        <li><a href="{{ project.url }}">{{ project.title }} →</a></li>
+      {% endfor %}
+    </ul>
+  </section>
+{% endif %}

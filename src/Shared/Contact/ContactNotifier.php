@@ -56,7 +56,7 @@ final class ContactNotifier
         $email = (new Email())
             ->from(Address::create($this->from))
             ->to(Address::create($this->to))
-            ->subject(sprintf('Message from %s via gregsuehr.com', mb_substr($message->getName(), 0, 80)))
+            ->subject(sprintf('Message from %s via %s', mb_substr($this->sender($message), 0, 80), $message->getSite() ?? ContactSite::GregSuehr->value))
             ->text($this->body($message));
 
         try {
@@ -68,13 +68,19 @@ final class ContactNotifier
         return $email;
     }
 
+    /** Who to name in the subject: the name they gave, or their address when the form didn't ask. */
+    private function sender(ContactMessage $message): string
+    {
+        return '' === $message->getName() ? $message->getEmail() : $message->getName();
+    }
+
     private function body(ContactMessage $message): string
     {
         return implode("\n", [
             $message->getMessage(),
             '',
             '--',
-            sprintf('From: %s <%s>', $message->getName(), $message->getEmail()),
+            sprintf('From: %s', (string) $message),
             sprintf('Came from: %s', $message->getSource() ?? 'the contact page'),
             sprintf('Sent: %s', $message->getCreatedAt()->format('D j M Y, H:i T')),
             '',

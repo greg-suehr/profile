@@ -13,7 +13,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Field\TextareaField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\TextField;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
-/** Messages from the gregsuehr.com /contact form. Read-only: they come from visitors. */
+/** Messages from the gregsuehr.com and gregishere.com contact forms. Read-only: they come from visitors. */
 #[IsGranted('ROLE_ADMIN')]
 class ContactMessageCrudController extends AbstractCrudController
 {
@@ -28,7 +28,7 @@ class ContactMessageCrudController extends AbstractCrudController
             ->setEntityLabelInSingular('Message')
             ->setEntityLabelInPlural('Messages')
             ->setDefaultSort(['createdAt' => 'DESC'])
-            ->setSearchFields(['name', 'email', 'message', 'source']);
+            ->setSearchFields(['name', 'email', 'message', 'source', 'site']);
     }
 
     public function configureActions(Actions $actions): Actions
@@ -43,6 +43,7 @@ class ContactMessageCrudController extends AbstractCrudController
         yield DateTimeField::new('createdAt', 'Received');
         yield TextField::new('name');
         yield EmailField::new('email');
+        yield TextField::new('site');
         yield TextField::new('source', 'Came from');
         yield TextField::new('message')->setMaxLength(80)->onlyOnIndex();
         yield TextareaField::new('message')->onlyOnDetail();

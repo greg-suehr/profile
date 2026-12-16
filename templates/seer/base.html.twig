@@ -3,7 +3,11 @@
   <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>{% block title %}Seer Design{% endblock %}</title>
+    <title>{% block title %}Seer Techne{% endblock %}</title>
+    {% block meta %}{% endblock %}
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bitter:wght@500;600&amp;family=Public+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet">
 
     {% block scripts %}
       {{ encore_entry_script_tags('seer') }}
@@ -12,7 +16,7 @@
       {{ encore_entry_link_tags('seer') }}
     {% endblock %}
   </head>
-  <body>
+  <body class="{% block body_class %}{% endblock %}">
     {% if show_sidebar ?? false %}
     <aside class="sidebar d-flex flex-column flex-shrink-0 border-end border-secondary bg-secondary" style="width: 16rem;">
       <div class="p-3 border-bottom border-secondary">
@@ -24,7 +28,7 @@
     <main>
         {% block main_content %}{% endblock %}
     </main>
-  </div>
-    {% include 'seer/waitlist_popup.html.twig' %}
+    {# Pages with the contact form empty this block: the popup would load the guard script a second time. #}
+    {% block popup %}{% include 'seer/waitlist_popup.html.twig' %}{% endblock %}
   </body>
   </html>

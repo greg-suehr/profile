@@ -1,302 +1,110 @@
 {% extends 'seer/base.html.twig' %}
 
+{% set needs = [
+  {
+    key: 'consult', line: 'We’re trying to decide what to do next.',
+    gist: 'If you’re considering replacing a system your business depends on, I’d like to know what you’d miss about it. I can help you weigh the options and stay involved to set priorities and work with your team and vendors.',
+    more: 'Technical advice and oversight', prompt: 'What are you weighing?',
+  },
+  {
+    key: 'build', line: 'We could use another developer.',
+    gist: 'I can join your team for a few releases or take responsibility for a project of my own. I’ve worked on everything from financial accounting software to the data analysis pipeline for particle physics experiments.',
+    more: 'Working with your team', prompt: 'What would you like a hand with?',
+  },
+  {
+    key: 'fix', line: 'The numbers don’t agree.',
+    gist: 'Show me two reports that ought to agree and one transaction that turns up in the wrong place. I like following the data from one system to the next and finding out where the stories diverge.',
+    more: 'Data, reporting and integrations', prompt: 'What isn’t adding up?',
+  },
+  {
+    key: 'create', line: 'I have an idea. It’s a little hard to explain.',
+    gist: 'A sketch is useful. So is a description of what you’d like someone to be able to do. I write plays as well as software, and I particularly enjoy projects where I get to help figure out how the experience ought to unfold.',
+    more: 'Creative direction and prototyping', prompt: 'What do you have in mind?',
+  },
+  {
+    key: 'own', line: 'I’m looking for someone to make a website.',
+    gist: 'I make websites for small businesses and people who make things. If you already have a site, I’d be interested to hear what you like about it and what’s difficult to do there.',
+    more: 'Websites and ownership', prompt: 'What would you like people to find on your site?',
+  },
+] %}
+
+{% block title %}Greg Suehr · Seer Techne · Pittsburgh{% endblock %}
+{% block meta %}<meta name="description" content="I’m Greg Suehr, an independent software engineer in Pittsburgh. I advise on technology decisions, join development teams and build software for complicated work.">{% endblock %}
+{% block body_class %}hook-body{% endblock %}
+{% block popup %}{% endblock %}
 {% block main_content %}
-<div class="hero-container">
-  <div class="hero-morph" id="heroMorph"></div>
-    
-  <div class="hero-content" id="heroContent">
-    <h1 class="hero-logo">Seer</h1>
-    <span class="hero-phonetic">siːə(ɹ)</span>
-    <p class="hero-tagline">Web Design. Hosting. Custom Software.</p>
-  </div>
-</div>
-
-<div class="sidebar-logo" id="sidebarLogo">Seer Design</div>
-
-<div class="hero-bottom" id="heroBottom">
-  <div class="hero-cta">
-    <h2>Let's build something<br>uniquely yours.</h2>
-    <a href="#contact" class="cta-button">
-      Start a conversation
-    </a>
-  </div>
-</div>
-
-<div class="main-wrapper">
-  <div class="main-content">
-    
-    <section class="content-section" data-animate>
-      <span class="section-label">About</span>
-      <h2 class="section-title">You deserve a website that's actually yours.</h2>
-      <div class="section-body">
-        <p>
-          I create custom websites that you own outright - designed around your needs, 
-          not a template's constraints. As a solo developer with 7+ years of engineering 
-          experience building complex software systems, I bring <span class="highlight">technical depth 
-            without agency overhead</span>.
-        </p>
-        <p>
-          What this means for you: direct communication with the person building your site, 
-          solutions tailored to your actual workflow and goals, and clean, maintainable code 
-          you can take anywhere.
-        </p>
-        <p>
-          I'm currently building my portfolio of web design clients, which means you get 
-          experienced engineering at accessible rates while I establish this side of my practice.
-        </p>
-      </div>
-    </section>
-    
-    <section class="content-section" data-animate>
-      <span class="section-label">Services</span>
-      <h2 class="section-title">How I can help</h2>
-      
-      <div class="services-grid">
-        <div class="service-card">
-          <h4>Web Design & Hosting</h4>
-          <p>
-            Your website should work as hard as you do. I build custom sites from the 
-            ground up—whether that's a portfolio to showcase your work, an event site, 
-            or a business presence that reflects who you actually are. Modern, responsive 
-            design that looks great on any device. I handle the technical details so you don't have to.
-          </p>
+<div class="hook">
+  {% include 'seer/_page_top.html.twig' %}
+  <section class="hook-stage" aria-labelledby="hook-headline">
+    <h1 id="hook-headline" class="hook-headline">I write software and fix broken things.</h1>
+    <p class="hook-intro">I’m Greg Suehr. I run Seer Techne, a small consulting practice in Pittsburgh.
+      I help people decide what to keep, what to change and where it’s worth spending money on software.
+      I also do the development work.</p>
+    <h2 class="hook-ask">What brings you here?</h2>
+    <div class="hook-grid">
+      <ul class="hook-needs">
+        {% for need in needs %}
+          <li>
+            <a class="hook-need" href="{{ path('seer_' ~ need.key) }}" data-need="{{ need.key }}"
+               data-prompt="{{ need.prompt }}">{{ need.line }}</a>
+          </li>
+        {% endfor %}
+      </ul>
+      <div class="hook-panel" id="hook-panel">
+        <div aria-live="polite">
+          {% for need in needs %}
+            <div class="hook-gist" data-gist="{{ need.key }}" {{ loop.first ? '' : 'hidden' }}>
+              <p>{{ need.gist }}</p>
+              <a class="hook-more" href="{{ path('seer_' ~ need.key) }}">{{ need.more }} →</a>
+            </div>
+          {% endfor %}
         </div>
-        
-        <div class="service-card">
-          <h4>Custom Software Development</h4>
-          <p>
-            Have a specific business problem that off-the-shelf software doesn't quite solve? 
-            I specialize in building custom tools and integrations—from automation workflows 
-            to data management systems. Built to fit your process, not the other way around.
-          </p>
-        </div>
-        
-        <div class="service-card">
-          <h4>Strategy & Consulting</h4>
-          <p>
-            A website is a tool in your belt. Let's make sure it's the right tool, 
-            sharpened for your specific goals. I help you think through what you actually 
-            need before writing a single line of code.
-          </p>
-        </div>
+        {% include 'seer/_contact_form.html.twig' with { source: '', compact: true, form_id: 'hook-contact', prompt: needs[0].prompt } %}
       </div>
-    </section>
-    
-    <section class="content-section" data-animate>
-      <span class="section-label">Process</span>
-      <h2 class="section-title">Built with intention,<br>delivered with care.</h2>
-      <div class="section-body">
-        <p>
-          Every project starts with understanding: your goals, your audience, your constraints. 
-          From there, I design and build iteratively, keeping you involved at every step. 
-          No black boxes, no surprises.
-        </p>
-        <p>
-          The result: a website that genuinely serves your needs, built on a foundation 
-          you can maintain and grow.
-        </p>
-      </div>
-    </section>
-    
-    <section class="content-section" data-animate id="contact">
-      <span class="section-label">Contact</span>
-      <h2 class="section-title">Ready to start?</h2>
-      <div class="section-body">
-        <p>
-          I'd love to hear about your project. Whether you have a clear vision or 
-          just a rough idea, let's talk about how we can bring it to life.
-        </p>
-        <p style="margin-top: 2rem;">
-          <a href="#" class="cta-button">
-            Get in touch
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <path d="M5 12h14M12 5l7 7-7 7"/>
-            </svg>
-          </a>
-        </p>
-      </div>
-    </section>
-    
-    <div style="height: 20vh;"></div>
-    
-  </div>
+    </div>
+  </section>
+  {% include 'seer/_projects.html.twig' with { topic: 'home' } only %}
 </div>
-
-<div style="hidden" class="scroll-progress" id="scrollProgress">
-</div>
-
+{% include 'seer/_contact_script.html.twig' %}
 <script>
-  (function() {
-    'use strict';
-    
-    const CONFIG = {
-      scrollStart: 0,
-      scrollPhase1End: window.innerHeight * 0.5,
-      scrollPhase2End: window.innerHeight * 0.8,
-      sidebarWidth: 80,
-      heroMinHeight: 80,
-    };
-    
-    const heroMorph = document.getElementById('heroMorph');
-    const heroContent = document.getElementById('heroContent');
-    const heroBottom = document.getElementById('heroBottom');
-    const sidebarLogo = document.getElementById('sidebarLogo');
-    const scrollProgress = document.getElementById('scrollProgress');
-    const contentSections = document.querySelectorAll('[data-animate]');
-    
-    let ticking = false;
+(() => {
+  const panel = document.getElementById('hook-panel');
+  const links = Array.from(document.querySelectorAll('[data-need]'));
+  const source = panel.querySelector('[data-contact-source]');
+  const message = panel.querySelector('textarea');
+  const prompt = panel.querySelector('[data-prompt-label]');
 
-    const MOBILE_MQ = window.matchMedia('(max-width: 768px)');
+  function select(link) {
+    const key = link.dataset.need;
+    links.forEach(item => item.setAttribute('aria-pressed', String(item === link)));
+    panel.querySelectorAll('[data-gist]').forEach(item => item.hidden = item.dataset.gist !== key);
+    // A draft belongs to the conversation in which it was started.
+    if (!message.value.trim()) {
+      source.value = key;
+      prompt.textContent = link.dataset.prompt;
+    }
+  }
 
-    function applyHeroMorphOpacity(phase2Progress) {
-      if (!MOBILE_MQ.matches) {
-        heroMorph.style.opacity = '1';
-        return;
+  links.forEach(link => {
+    link.setAttribute('role', 'button');
+    link.setAttribute('aria-controls', 'hook-panel');
+    link.addEventListener('keydown', event => {
+      if (event.key === ' ') { event.preventDefault(); link.click(); }
+    });
+    link.addEventListener('click', event => {
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      select(link);
+      history.replaceState(null, '', '#' + link.dataset.need);
+      if (panel.getBoundingClientRect().top > innerHeight * 0.65) {
+        panel.scrollIntoView({ block: 'start' });
       }
-  
-      if (phase2Progress < 0.4) {
-        heroMorph.style.opacity = '1';
-      } else if (phase2Progress >= 0.5) {
-        heroMorph.style.opacity = '0';
-      } else {
-        const fadeProgress = (phase2Progress - 0.4) / 0.1;
-        heroMorph.style.opacity = (1 - fadeProgress).toString();
-      }
-    }
-    
-    function calculateClipPath(scrollY) {
-      const phase1Progress = Math.min(1, scrollY / CONFIG.scrollPhase1End);
-      const phase2Start = CONFIG.scrollPhase1End;
-      const phase2Progress = Math.max(0, Math.min(1, (scrollY - phase2Start) / (CONFIG.scrollPhase2End - phase2Start)));
-      
-      const easeOutCubic = (t) => 1 - Math.pow(1 - t, 3);
-      const easeInOutCubic = (t) => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
-      
-      const easedPhase1 = easeOutCubic(phase1Progress);
-      const easedPhase2 = easeInOutCubic(phase2Progress);
-      
-      const initialBottom = 50;
-      const maxBottom = 100 - (CONFIG.heroMinHeight / window.innerHeight * 100);
-      
-      if (phase2Progress === 0) {
-        const currentBottom = initialBottom + (maxBottom - initialBottom) * easedPhase1;
-        return `inset(0 0 ${currentBottom}% 0)`;
-      }
-      
-      const sidebarWidthPercent = (CONFIG.sidebarWidth / window.innerWidth) * 100;
-      const armLength = easedPhase2 * 100;
-      const topGap = easedPhase2 * (100 - 2 * sidebarWidthPercent); 
-      
-      const gapStart = 50 - (topGap / 2);
-      const gapEnd = 50 + (topGap / 2); 
-      
-      const topBarHeight = CONFIG.heroMinHeight / window.innerHeight * 100;
-      
-      return `polygon(
-          /* Outer edge - clockwise */
-          0% 0%,
-          100% 0%,
-          100% ${topBarHeight + armLength}%,
-          ${100 - sidebarWidthPercent}% ${topBarHeight + armLength}%,
-          ${100 - sidebarWidthPercent}% ${topBarHeight}%,
-          ${sidebarWidthPercent}% ${topBarHeight}%,
-          ${sidebarWidthPercent}% ${topBarHeight + armLength}%,
-          0% ${topBarHeight + armLength}%
-        )`;
-    }
-    
-    function updateOnScroll() {
-      const scrollY = window.scrollY;
-      const viewportHeight = window.innerHeight;
-      
-      const totalScrollRange = CONFIG.scrollPhase2End;
-      const progressPercent = Math.min(100, (scrollY / totalScrollRange) * 100).toFixed(0);
-      //scrollProgress.textContent = `Scroll: ${scrollY.toFixed(0)}px | Progress: ${progressPercent}%`;
-      
-      const clipPath = calculateClipPath(scrollY);
-      heroMorph.style.clipPath = clipPath;
-      
-      const contentFadeEnd = CONFIG.scrollPhase1End * 0.3;
-      const contentOpacity = Math.max(0, 1 - (scrollY / contentFadeEnd));
-      heroContent.style.opacity = contentOpacity;
-      
-      if (contentOpacity <= 0) {
-        heroContent.classList.add('hidden');
-      } else {
-        heroContent.classList.remove('hidden');
-      }
-      
-      const bottomFadeStart = CONFIG.scrollPhase1End * 0.2;
-      const bottomFadeEnd = CONFIG.scrollPhase1End * 0.6;
-      const bottomProgress = Math.max(0, Math.min(1, (scrollY - bottomFadeStart) / (bottomFadeEnd - bottomFadeStart)));
-      
-      if (bottomProgress >= 1) {
-        heroBottom.classList.add('hidden');
-      } else {
-        heroBottom.classList.remove('hidden');
-        heroBottom.style.opacity = 1 - bottomProgress;
-      }
-      
-      const phase2Progress = Math.max(0, (scrollY - CONFIG.scrollPhase1End) / (CONFIG.scrollPhase2End - CONFIG.scrollPhase1End));
-      if (phase2Progress > 0.5) {
-        sidebarLogo.classList.add('visible');
-      } else {
-        sidebarLogo.classList.remove('visible');
-      }
-      
-      if (phase2Progress >= 0.4) {
-        document.body.classList.add('sidebars-active');
-      } else {
-        document.body.classList.remove('sidebars-active');
-      }
-
-      applyHeroMorphOpacity(phase2Progress);
-      
-      contentSections.forEach((section) => {
-        const rect = section.getBoundingClientRect();
-        const triggerPoint = viewportHeight * 0.85;
-        
-        if (rect.top < triggerPoint) {
-          section.classList.add('visible');
-        }
-      });
-      
-      ticking = false;
-    }
-    
-    function onScroll() {
-      if (!ticking) {
-        requestAnimationFrame(updateOnScroll);
-        ticking = true;
-      }
-    }
-    
-    function init() {
-      updateOnScroll();
-      
-      window.addEventListener('scroll', onScroll, { passive: true });
-
-      if (typeof MOBILE_MQ.addEventListener === 'function') {
-        MOBILE_MQ.addEventListener('change', () => {
-          const scrollY = window.scrollY;
-          const phase2Progress = Math.max(0, (scrollY - CONFIG.scrollPhase1End) / (CONFIG.scrollPhase2End - CONFIG.scrollPhase1End));
-          applyHeroMorphOpacity(phase2Progress);
-          updateOnScroll();
-        });
-      }
-      
-      window.addEventListener('resize', () => {
-        CONFIG.scrollPhase1End = window.innerHeight * 0.5;
-        CONFIG.scrollPhase2End = window.innerHeight * 0.8;
-        updateOnScroll();
-      });      
-    }
-    
-    if (document.readyState === 'loading') {
-      document.addEventListener('DOMContentLoaded', init);
-    } else {
-      init();
-    }
-  })();
+    });
+  });
+  select(links.find(link => link.dataset.need === location.hash.slice(1)) || links[0]);
+  message.addEventListener('input', () => {
+    if (!message.value.trim()) select(links.find(link => link.getAttribute('aria-pressed') === 'true'));
+  });
+})();
 </script>
 {% endblock %}
