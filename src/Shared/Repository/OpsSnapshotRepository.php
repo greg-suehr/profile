@@ -61,4 +61,51 @@ class OpsSnapshotRepository extends ServiceEntityRepository
             ->getQuery()
             ->getResult();
     }
+
+    /**
+     * The newest snapshot of each source in a portfolio, with readings loaded, ordered by source name.
+     *
+     * @return list<OpsSnapshot>
+     */
+    public function latestPerSource(string $portfolio): array
+    {
+        $sources = $this->createQueryBuilder('s')
+            ->select('DISTINCT s.source')
+            ->where('s.portfolio = :portfolio')
+            ->setParameter('portfolio', $portfolio)
+            ->getQuery()
+            ->getSingleColumnResult();
+
+        $ids = [];
+        foreach ($sources as $source) {
+            $id = $this->createQueryBuilder('s')
+                ->select('s.id')
+                ->where('s.portfolio = :portfolio')
+                ->andWhere('s.source = :source')
+                ->setParameter('portfolio', $portfolio)
+                ->setParameter('source', $source)
+                ->orderBy('s.takenAt', 'DESC')
+                ->addOrderBy('s.id', 'DESC')
+                ->setMaxResults(1)
+                ->getQuery()
+                ->getSingleColumnResult();
+            if ([] !== $id) {
+                $ids[] = $id[0];
+            }
+        }
+
+        if ([] === $ids) {
+            return [];
+        }
+
+        return $this->createQueryBuilder('s')
+            ->addSelect('r')
+            ->leftJoin('s.readings', 'r')
+            ->where('s.id IN (:ids)')
+            ->setParameter('ids', $ids)
+            ->orderBy('s.source', 'ASC')
+            ->addOrderBy('r.position', 'ASC')
+            ->getQuery()
+            ->getResult();
+    }
 }

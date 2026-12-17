@@ -73,23 +73,40 @@ final class SnapshotParserTest extends TestCase
         (new SnapshotParser())->parse($payload, $this->now);
     }
 
-    public function testBoardShowsOnlyCappedStocksFromTheLatestImport(): void
+    public function testBoardShowsOnlyCappedStocks(): void
     {
-        $parser = new SnapshotParser();
-        $older = $parser->parse(['portfolio' => 'PCT', 'taken_at' => '2026-12-16T15:00:00Z', 'stocks' => [
-            ['path' => 'Apps/CD', 'notes' => 1, 'subfolders' => 2, 'total' => 4, 'metric' => 'notes', 'warn' => 2, 'max' => 3],
-        ]], $this->now);
-        $newer = $parser->parse(['portfolio' => 'PCT', 'stocks' => [
+        $snapshot = (new SnapshotParser())->parse(['portfolio' => 'PCT', 'stocks' => [
             ['path' => 'Apps/CD', 'notes' => 3, 'subfolders' => 2, 'total' => 6, 'metric' => 'notes', 'warn' => 2, 'max' => 3],
             ['path' => 'Apps/Tooling', 'notes' => 3, 'subfolders' => 0, 'total' => 3],
         ]], $this->now);
 
-        $board = OpsBoard::buildPortfolio('PCT', [$newer, $older]);
+        $board = OpsBoard::buildPortfolio('PCT', [$snapshot]);
 
         self::assertCount(1, $board['rows'], 'uncapped stocks are not shown');
         self::assertSame('FULL', $board['rows'][0]['status']);
         self::assertSame(3, $board['rows'][0]['count']);
         self::assertSame(100.0, $board['rows'][0]['fill']);
-        self::assertSame($newer->getTakenAt(), $board['taken_at']);
+        self::assertSame($snapshot->getTakenAt(), $board['taken_at']);
+    }
+
+    public function testBoardMergesTheLatestImportOfEachSource(): void
+    {
+        $parser = new SnapshotParser();
+        $claude = $parser->parse(['portfolio' => 'PCT', 'source' => 'claude', 'taken_at' => '2026-12-17T15:00:00Z', 'stocks' => [
+            ['path' => 'Claude', 'notes' => 30, 'subfolders' => 4, 'total' => 40, 'metric' => 'total', 'warn' => 35, 'max' => 65],
+            ['path' => 'Claude/cd-pct', 'notes' => 6, 'subfolders' => 0, 'total' => 6, 'metric' => 'total', 'warn' => 25, 'max' => 50],
+            ['path' => 'Claude/dev', 'notes' => 4, 'subfolders' => 0, 'total' => 4],
+        ]], $this->now);
+        $notes = $parser->parse(['portfolio' => 'PCT', 'source' => 'apple-notes', 'taken_at' => '2026-12-16T09:00:00Z', 'stocks' => [
+            ['path' => 'PCT Docs/Big Projects', 'notes' => 0, 'subfolders' => 4, 'total' => 9, 'metric' => 'subfolders', 'warn' => 3, 'max' => 5],
+        ]], $this->now);
+
+        $board = OpsBoard::buildPortfolio('PCT', [$claude, $notes]);
+
+        self::assertSame(['PCT Docs/Big Projects', 'Claude', 'Claude/cd-pct'], array_column($board['rows'], 'path'), 'sources in name order');
+        self::assertSame(['folders', 'chats', 'chats'], array_column($board['rows'], 'unit'));
+        self::assertSame(['WARN', 'WARN', 'ok'], array_column($board['rows'], 'status'));
+        self::assertSame(1, $board['rows'][2]['depth']);
+        self::assertSame($notes->getTakenAt(), $board['taken_at'], 'the oldest import time');
     }
 }

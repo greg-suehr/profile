@@ -1,5 +1,5 @@
-{# templates/greg/work.html.twig — /work: capped stocks per portfolio, latest import only (OpsBoard). Behind the admin login.
-   Data arrives via POST /ops/ingest (OpsIngestController), e.g. from scripts/pct-stocks.applescript.
+{# templates/greg/work.html.twig — /work: capped stocks per portfolio, latest import from each source (OpsBoard); the time shown is the oldest of those. Behind the admin login.
+   Data arrives via POST /ops/ingest (OpsIngestController), from the scripts run by scripts/import-stocks (e.g. pct-stocks.applescript, pct-claude-stocks.py).
    Status (ok / WARN / FULL / OVER) is shown only by the colour of the count and the bar.
    The old "Work" page is shelved at /work/shelved (greg/work-shelved.html.twig). #}
 {% extends 'professional/base.html.twig' %}
