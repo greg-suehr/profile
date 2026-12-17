@@ -40,7 +40,7 @@ class Poem
   private ?string $originalFileName = null;
 
   #[ORM\Column(type: Types::JSON, nullable: true)]
-  private array $tags = [];
+  private ?array $tags = [];
 
   #[ORM\Column]
   private bool $isPublished = false;
@@ -90,7 +90,7 @@ class Poem
   public function getOriginalFileName(): ?string { return $this->originalFileName; }
   public function setOriginalFileName(?string $name): static { $this->originalFileName = $name; return $this; }
 
-  public function getTags(): array { return $this->tags; }
+  public function getTags(): array { return $this->tags ?? []; }
   public function setTags(array $tags): static { $this->tags = $tags; return $this; }
 
   public function isPublished(): bool { return $this->isPublished; }

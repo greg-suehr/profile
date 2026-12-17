@@ -1,8 +1,20 @@
-{#
-  One featured haiku. Pass `poem` (a Poem entity); its body is shown with line breaks kept.
-  Usage: {% include 'professional/_haiku.html.twig' with {poem: some_poem} %}
-#}
-<figure class="haiku">
+<figure class="haiku" data-edition="{{ edition }}" data-pool="{{ pool|json_encode }}">
   <span class="haiku-mark" aria-hidden="true"></span>
-  <blockquote class="haiku-text">{{ poem.body|trim|nl2br }}</blockquote>
+  <blockquote class="haiku-text" hidden></blockquote>
+  {% if pool|length >= 2 %}
+    <button class="haiku-again" type="button" aria-label="Want to see another poem?" aria-haspopup="dialog" hidden>↻</button>
+    <dialog aria-labelledby="poem-question" aria-describedby="poem-answer">
+      <h2 id="poem-question">Want to see another poem?</h2>
+      <div id="poem-answer">
+        <p>Try another device.</p>
+        <small>You can also try another browser, or change some settings on this one.</small>
+      </div>
+      <form method="dialog"><button autofocus>Close</button></form>
+    </dialog>
+  {% endif %}
+  {# Run before parsing the fallback so it never flashes during a slow load. #}
+  {% if pool %}
+    {% for file in encore_entry_js_files('poems') %}<script src="{{ file }}"></script>{% endfor %}
+  {% endif %}
+  <iframe loading="lazy" sandbox title="Poem" src="data:text/html;base64,{{ frame }}"></iframe>
 </figure>

@@ -4,6 +4,10 @@ if (!Encore.isRuntimeEnvironmentConfigured()) {
     Encore.configureRuntimeEnvironment(process.env.NODE_ENV || 'dev');
 }
 
+if (Encore.isDev()) {
+    Encore.addEntry('poems-compare', './assets/poems/compare.js');
+}
+
 Encore
     .setOutputPath('public/build/')
     .setPublicPath('/build')
@@ -17,6 +21,7 @@ Encore
     .addEntry('seer', './assets/seer.js')
     .addEntry('seertechne', './assets/seertechne.js')
     .addEntry('katzen-demo', './assets/katzen-demo.js')
+    .addEntry('poems', './assets/poems/page.js')
     .addEntry('portfolio', './assets/portfolio.js')
     // TODO: design autoload, config file for client projects
     //    .addEntry('litmas', './assets/js/project/litmas/scene.js')

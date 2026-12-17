@@ -2,6 +2,9 @@
 
 namespace App\Shared\Controller;
 
+use App\Shared\Entity\PoemRoster;
+use App\Shared\Service\MarginPoems;
+use Doctrine\ORM\EntityManagerInterface;
 use App\Shared\Repository\AlbumRepository;
 use App\Shared\Repository\EssayRepository;
 use App\Shared\Repository\PlayRepository;
@@ -215,11 +218,35 @@ final class ProfileController extends AbstractController
   }
 
   #[Route('/poems', name: 'profile_poems')]
-  public function poems(PoemRepository $repo): Response
+  public function poems(PoemRepository $repo, EntityManagerInterface $em, Request $request): Response
   {
-    return $this->render('greg/poems.html.twig', [
-      'poems' => $repo->findPublished(),
-    ]);
+    $edition = MarginPoems::edition(new \DateTimeImmutable());
+    // Carry the last frozen roster forward until a new one takes effect.
+    $roster = $em->createQueryBuilder()->select('r')->from(PoemRoster::class, 'r')
+      ->where('r.edition <= :edition')->setParameter('edition', $edition)
+      ->orderBy('r.edition', 'DESC')->setMaxResults(1)->getQuery()->getOneOrNullResult();
+    [$pool, $haiku] = MarginPoems::collect($repo->findPublished(), $roster?->ids ?? []);
+
+    $compare = $this->getParameter('kernel.environment') === 'dev' && $request->query->has('compare');
+    if ($compare && count($pool) < 2) {
+      $pool = [];
+      foreach (range(1, 30) as $id) {
+        $pool[$id] = base64_encode($id === 1 ? "One\nline" : "Sample $id\nA longer line across the margin\nLast line");
+      }
+    }
+
+    $fallback = $haiku ? $haiku[array_rand($haiku)] : ($pool ? base64_decode(reset($pool)) : null);
+    if ($compare && $request->query->get('compare') === 'fallback') {
+      $pool = [];
+      $compare = false;
+    }
+    $frame = $fallback === null ? null : base64_encode($this->renderView('greg/_poem_fallback.html.twig', [
+      'body' => $fallback,
+    ]));
+
+    $response = $this->render('greg/poems.html.twig', compact('pool', 'edition', 'frame', 'compare'));
+    $response->headers->addCacheControlDirective('no-store');
+    return $response;
   }
 
   #[Route('/poems/{slug}', name: 'profile_poem_show', requirements: ['slug' => '(?!purchase$|read$)[a-zA-Z0-9-]+'])]
