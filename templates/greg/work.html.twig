@@ -1,129 +1,47 @@
-{% extends 'profile_base.html.twig' %}
+{# templates/greg/work.html.twig — /work: capped stocks per portfolio, latest import only (OpsBoard). Behind the admin login.
+   Data arrives via POST /ops/ingest (OpsIngestController), e.g. from scripts/pct-stocks.applescript.
+   Status (ok / WARN / FULL / OVER) is shown only by the colour of the count and the bar.
+   The old "Work" page is shelved at /work/shelved (greg/work-shelved.html.twig). #}
+{% extends 'professional/base.html.twig' %}
 
-{% block title %}Greg Suehr | Work{% endblock %}
+{% block page_title %}Greg Suehr | Work{% endblock %}
+{% block seo_description %}Work in progress.{% endblock %}
 
-{% block content %}
-<section class="hero-section">
-  <div class="container">
-    <div class="row">
-      <div class="col">
-        <h1><strong>Work</strong><sub style="font-size: 0.4em">  sucks, I know</sub></h1>
+{% block main_content %}
+  <div class="container container--wide ops">
+    <a href="/" class="back-link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
+        <path fill-rule="evenodd" d="M3 10a.75.75 0 01.75-.75h10.638L10.23 5.29a.75.75 0 111.04-1.08l5.5 5.25a.75.75 0 010 1.08l-5.5 5.25a.75.75 0 11-1.04-1.08l4.158-3.96H3.75A.75.75 0 013 10z" clip-rule="evenodd"/>
+      </svg>
+      Greg Suehr
+    </a>
+    <h1>Work</h1>
 
-        <p>
-          I don't actually think work sucks.
-          I love my work.<sup><a id="fn-1-ref" href="#fn-1">1</a></sup>
-        </p>
-        <p>
-          I believe the cultivation of a craft <sup><a id="fn-2-ref" href="#fn-2">2</a></sup>
-          is a strong foundation for all around wellness.
-        </p>
+    {% if portfolios is empty %}
+      <p class="ops-empty">No imports yet.</p>
+    {% endif %}
 
-        <div class="container">
-          <div class="row">
-            <div class="col-md-2">             
-              <h4>Software Development</h4>
-            </div>
-            <div class="col-md-6">              
-              <p>
-                "Learn to code", they said. Well, I did. Then it became work.
-              </p>
-              <p>
-                Writing code is primarily how I keep the lights on. I have been debugging, designing,
-                deploying for {{ 'now'|date('Y') - 2015 }} (as of {{ 'now'|date('Y') }}) years now.
-                And I'm almost getting good at it!
-              </p>
-              <p>
-                If you're interested in hiring me to write code for you,
-                or to help your team design and deploy code more effectively,
-                read more about my technical work on <a href={{ path('profile_hire_me_develop') }}>this page</a>.
-              </p>
-            </div>
-          </div>
-          <div class="row">
-            <div class="col-md-2">
-              <h4>Writing</h4>
-            </div>
-            <div class="col-md-6">
-              <p>
-                I enjoy writing, and I write often.
-              </p>
-              <p>
-                Sometimes, things I write end up on my <a href={{ path('profile_blog') }}>blog</a>.
-              </p>
-              <p>
-                More often I write <a href={{ path('profile_poems') }}>poetry</a> and <a href={{ path('profile_plays') }}>plays</a>. Some of these are for sale, and you should buy them.
-              </p>
-            </div>
-          </div>
-
-          <div class="row">
-            <div class="col-md-2">
-              <h4>Translation</h4>
-            </div>
-            <div class="col-md-6">
-              <p>
-                My translation is mostly to make academic and literary works available for my own study.
-                Most works I translate are German, and sometimes French.
-              </p>
-              <p>
-                My primary professional interest as a translator is to make more works of Günter Anders available in English.
-                Besides that, my interests as a poet and historian motivate me to broaden my language skills.
-              </p>
-              <p
-                Studying languages is fun. It also helps your brain think more creatively.
-              </p>
-            </div>
-          </div>
-
-          <div class="row">
-            <div class="col-md-2">
-              <h4>Teaching</h4>
-            </div>
-            <div class="col-md-6">
-              <p>
-                Teaching and learning are essential in my work practice.
-              </p>
-              <p>
-                My <a href={{ path('profile_hire_me_create') }}>creative consulting</a> and other ways I can <a href={{ path('profile_hire_me_consult') }}>help you get things done</a> aim to provide
-                my clients and colleagues the information and tools they need to do their best work autonomously.
-              </p>
-              <p>
-                When capacity becomes more of a bottleneck than a knowledge gap,
-                I bring the hands-on experience and hustle to get things done.
-              </p>
-              <p>
-                I also occasionally take students for private lessons in guitar, bass, and the foundations of music theory.
-                Not usually from my website.
-              </p>
-            </div>
-          </div>
-
-          <div class="row">
-            <div class="col-md-2">
-              <h4>Other Work</h4>
-            </div>
-            <div class="col-md-6">
-              <p>
-                Like I said, I love my work, and I have a lot of it.
-              </p>
-              <p>
-                If you have an interesting project and an interest in working with me, you should <a href={{ path('profile_contact') }}>reach out</a>.
-                I am always on the search for exciting projects, even if none of these headers are a 1:1 fit.
-              </p>
-            </div>
-          </div>
-          
-        <img src="{{ asset('images/pittsburgh-warm_small_jordan-faux-unsplash.jpg') }}" class="img-fluid hero-image section">
-
-        <p id="fn-1">
-          <sup><a href="#fn-1-ref">[1]</a></sup>
-          I do love Blink-182.
-        </p>
-        <p id="fn-2">
-          <sup><a href="#fn-2-ref">[2]</a></sup>
-          τέχνη, "techne" one stem of "technology"
-        </p>        
+    <div class="ops-grid">
+      {% for p in portfolios %}
+        <div class="ops-card" role="group" aria-labelledby="ops-{{ loop.index }}">
+          <h2 class="ops-title" id="ops-{{ loop.index }}">
+            {{ p.name }}
+            <time datetime="{{ p.taken_at|date('c') }}">{{ p.taken_at|date('M j, g:i a', 'America/New_York') }}</time>
+          </h2>
+          <table class="ops-table">
+            {% for r in p.rows %}
+              <tr class="ops-{{ r.status|lower }}" title="{{ r.path }}: {{ r.count }} {{ r.unit ?: 'notes' }} ({{ r.status }})">
+                <th scope="row" style="--depth: {{ r.depth }}">{{ r.name }}</th>
+                <td class="ops-count">{{ r.count }}</td>
+                <td class="ops-bar">
+                  <span class="ops-meter" style="--fill: {{ r.fill }}%; --warn: {{ r.warn_mark }}%" role="img" aria-label="{{ r.status }}: {{ r.count }} of max {{ r.max }}"><span></span></span>
+                </td>
+                <td class="ops-cap">{{ r.warn }}/{{ r.max }}</td>
+              </tr>
+            {% endfor %}
+          </table>
+        </div>
+      {% endfor %}
     </div>
   </div>
-</section>
 {% endblock %}

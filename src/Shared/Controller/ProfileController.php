@@ -11,12 +11,14 @@ use App\Shared\Repository\ProfileDocumentRepository;
 use App\Shared\Repository\ProfileInfluenceRepository;
 
 use App\Shared\Contact\ContactSubmissionHandler;
+use App\Shared\Ops\OpsBoard;
 
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 #[Route(condition: "request.getHost() matches '%gregsuehr_match%'")]
 final class ProfileController extends AbstractController
@@ -103,11 +105,20 @@ final class ProfileController extends AbstractController
     return $this->render('greg/about.html.twig');
   }
 
-  # TODO: add links
+  /** Stock counts and WIP caps per portfolio (data from POST /ops/ingest, see OpsIngestController). */
   #[Route('/work', name: 'profile_work')]
-  public function work(): Response
+  #[IsGranted('ROLE_ADMIN')]
+  public function work(OpsBoard $board): Response
   {
-    return $this->render('greg/work.html.twig');
+    return $this->render('greg/work.html.twig', ['portfolios' => $board->portfolios()]);
+  }
+
+  /** The old /work page, shelved 2026-12-17 (see SHELVED-gregsuehr.md). */
+  #[Route('/work/shelved', name: 'profile_work_shelved')]
+  #[IsGranted('ROLE_ADMIN')]
+  public function workShelved(): Response
+  {
+    return $this->render('greg/work-shelved.html.twig');
   }
 
   
