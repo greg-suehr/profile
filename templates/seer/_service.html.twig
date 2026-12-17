@@ -12,7 +12,7 @@
     {% block copy %}{% endblock %}
     {% include 'seer/_projects.html.twig' with { topic: topic } only %}
     <h2 id="contact">Write to me</h2>
-    {% include 'seer/_contact_form.html.twig' with { source: topic, form_id: topic ~ '-contact' } %}
+    {% include 'seer/_contact_form.html.twig' with { source: from_source|default(null) ?: topic, form_id: topic ~ '-contact' } %}
   </article>
 </div>
 {% include 'seer/_contact_script.html.twig' %}

@@ -23,19 +23,28 @@ final class SeerController extends AbstractController
   public function index(): Response { return $this->render('seer/index.html.twig', []);}
 
   #[Route('/consult', name: 'seer_consult')]
-  public function consult(): Response { return $this->render('seer/consult.html.twig'); }
+  public function consult(Request $request): Response { return $this->service($request, 'consult'); }
 
   #[Route('/create', name: 'seer_create')]
-  public function create(): Response { return $this->render('seer/create.html.twig'); }
+  public function create(Request $request): Response { return $this->service($request, 'create'); }
 
   #[Route('/own', name: 'seer_own')]
-  public function own(): Response { return $this->render('seer/own.html.twig', []);}
+  public function own(Request $request): Response { return $this->service($request, 'own'); }
 
   #[Route('/build', name: 'seer_build')]
-  public function build(): Response { return $this->render('seer/build.html.twig', []);}
+  public function build(Request $request): Response { return $this->service($request, 'build'); }
 
   #[Route('/fix', name: 'seer_fix')]
-  public function fix(): Response { return $this->render('seer/fix.html.twig', []);}
+  public function fix(Request $request): Response { return $this->service($request, 'fix'); }
+
+  # Service pages keep a ?from=<slug> (e.g. a lead tag like l-261216-acme) as the form's source;
+  # without one, the source is the page's topic. See seer/_service.html.twig.
+  private function service(Request $request, string $topic): Response
+  {
+    return $this->render("seer/{$topic}.html.twig", [
+      'from_source' => ContactSubmissionHandler::cleanSource($request->query->all()['from'] ?? null),
+    ]);
+  }
 
   
   #[Route('/about', name: 'seer_about')]
